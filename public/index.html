@@ -1,0 +1,3198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Quotation Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0A0F1E;
+  --navy2: #111827;
+  --navy3: #1a2235;
+  --navy4: #243047;
+  --red: #E40006;
+  --red2: #c0000a;
+  --text: #e8eaf0;
+  --text2: #9aa3b8;
+  --text3: #6b7592;
+  --border: #1e2d45;
+  --border2: #263450;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --blue: #3b82f6;
+  --purple: #8b5cf6;
+  --sidebar-w: 240px;
+  --header-h: 56px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.hindi { font-family: 'Noto Sans Devanagari', sans-serif; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--navy2); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Layout ── */
+#app { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ── */
+#sidebar {
+  width: var(--sidebar-w);
+  background: var(--navy2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 200;
+  transition: transform .25s ease;
+}
+#sidebar-logo {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+#sidebar-logo .logo-icon {
+  width: 34px; height: 34px;
+  background: var(--red);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 14px; color: #fff; flex-shrink: 0;
+}
+#sidebar-logo .logo-text { font-weight: 700; font-size: 15px; line-height: 1.2; }
+#sidebar-logo .logo-sub { font-size: 11px; color: var(--text3); }
+nav { flex: 1; padding: 12px 8px; overflow-y: auto; }
+.nav-group { margin-bottom: 4px; }
+.nav-label { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase;
+  letter-spacing: .08em; padding: 8px 12px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px; font-weight: 500;
+  color: var(--text2);
+  transition: background .15s, color .15s;
+  min-height: 44px;
+  text-decoration: none;
+}
+.nav-item:hover { background: var(--navy3); color: var(--text); }
+.nav-item.active { background: rgba(228,0,6,.15); color: var(--red); }
+.nav-item svg { flex-shrink: 0; }
+#sidebar-footer {
+  padding: 12px 8px;
+  border-top: 1px solid var(--border);
+}
+.user-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--navy3);
+}
+.user-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--red);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 13px; color: #fff; flex-shrink: 0;
+}
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 11px; color: var(--text3); }
+.btn-logout {
+  background: none; border: none; cursor: pointer; color: var(--text3);
+  padding: 4px; border-radius: 4px;
+  transition: color .15s;
+  display: flex; align-items: center;
+}
+.btn-logout:hover { color: var(--red); }
+
+/* ── Sidebar overlay (mobile) ── */
+#sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.6);
+  z-index: 199;
+}
+
+/* ── Main content ── */
+#main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+#topbar {
+  height: var(--header-h);
+  background: var(--navy2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 24px;
+  gap: 12px;
+  position: sticky; top: 0; z-index: 100;
+}
+#menu-toggle {
+  display: none;
+  background: none; border: none; cursor: pointer;
+  color: var(--text2); padding: 8px;
+  border-radius: 8px;
+}
+#menu-toggle:hover { background: var(--navy3); color: var(--text); }
+#page-title { font-size: 18px; font-weight: 700; flex: 1; }
+#content { padding: 24px; flex: 1; }
+
+/* ── Cards / Panels ── */
+.card {
+  background: var(--navy2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.card-title { font-size: 15px; font-weight: 600; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background .15s, opacity .15s;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--red); color: #fff; }
+.btn-primary:hover { background: var(--red2); }
+.btn-secondary { background: var(--navy3); color: var(--text); border: 1px solid var(--border2); }
+.btn-secondary:hover { background: var(--navy4); }
+.btn-success { background: rgba(34,197,94,.15); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+.btn-danger { background: rgba(228,0,6,.12); color: #ff4d53; border: 1px solid rgba(228,0,6,.25); }
+.btn-sm { padding: 6px 12px; font-size: 12px; min-height: 36px; }
+.btn-icon { padding: 8px; min-height: 36px; min-width: 36px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Forms ── */
+.form-group { margin-bottom: 16px; }
+.form-row { display: grid; gap: 16px; }
+.form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+.form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+label { display: block; font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 6px; }
+input, textarea, select {
+  width: 100%;
+  background: var(--navy3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 14px;
+  transition: border-color .15s;
+  -webkit-appearance: none;
+  min-height: 44px;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--red);
+}
+textarea { min-height: 80px; resize: vertical; }
+.input-hi { font-family: 'Noto Sans Devanagari', 'DM Sans', sans-serif; }
+select { cursor: pointer; }
+select option { background: var(--navy2); }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase; letter-spacing: .06em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--navy3); }
+tbody td { padding: 12px 14px; vertical-align: middle; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  white-space: nowrap;
+}
+.badge-draft { background: rgba(107,117,146,.2); color: var(--text2); }
+.badge-sent { background: rgba(59,130,246,.2); color: #60a5fa; }
+.badge-approved { background: rgba(34,197,94,.2); color: #4ade80; }
+.badge-won { background: rgba(34,197,94,.2); color: #4ade80; }
+.badge-lost { background: rgba(228,0,6,.2); color: #ff6b70; }
+.badge-new { background: rgba(59,130,246,.2); color: #60a5fa; }
+.badge-quoted { background: rgba(139,92,246,.2); color: #a78bfa; }
+.badge-followup { background: rgba(245,158,11,.2); color: #fbbf24; }
+.badge-negotiation { background: rgba(245,158,11,.2); color: #fbbf24; }
+.badge-high { background: rgba(228,0,6,.2); color: #ff6b70; }
+.badge-medium { background: rgba(245,158,11,.2); color: #fbbf24; }
+.badge-low { background: rgba(34,197,94,.2); color: #4ade80; }
+.badge-admin { background: rgba(228,0,6,.2); color: #ff6b70; }
+.badge-employee { background: rgba(59,130,246,.2); color: #60a5fa; }
+
+/* ── Welcome Strip ── */
+.welcome-strip {
+  background: linear-gradient(135deg, #0F1E3C 0%, #1A0A0A 50%, #0F1E3C 100%);
+  border: 1px solid rgba(228,0,6,0.18);
+  border-radius: 16px;
+  padding: 22px 28px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.welcome-strip::before {
+  content: '';
+  position: absolute; top: -50%; right: -10%;
+  width: 280px; height: 280px;
+  background: radial-gradient(circle, rgba(228,0,6,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.welcome-greeting { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.welcome-sub { font-size: 13px; color: var(--text2); }
+.welcome-date { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* ── KPI Cards ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+@media(max-width:900px) { .kpi-grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:560px) { .kpi-grid { grid-template-columns: 1fr; } }
+.kpi-card {
+  background: linear-gradient(145deg, #131c30, #1a2540);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  padding: 22px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: default;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+.kpi-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  opacity: 0.07; border-radius: 16px;
+  pointer-events: none;
+}
+.kpi-card::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 3px; opacity: 0.8;
+}
+.kpi-card-icon {
+  position: absolute; top: 16px; right: 16px;
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0.15; font-size: 0;
+}
+.kpi-card-icon svg { width: 28px; height: 28px; }
+.kpi-card-red::before { background: linear-gradient(135deg,#E40006,transparent); }
+.kpi-card-red::after  { background: #E40006; }
+.kpi-card-red .kpi-card-icon { background: rgba(228,0,6,0.5); color: #ff6060; opacity: 0.18; }
+.kpi-card-blue::before { background: linear-gradient(135deg,#3b82f6,transparent); }
+.kpi-card-blue::after  { background: #FBBF24; }
+.kpi-card-blue .kpi-card-icon { background: rgba(59,130,246,0.5); color: #60a5fa; opacity: 0.18; }
+.kpi-card-green::before { background: linear-gradient(135deg,#22c55e,transparent); }
+.kpi-card-green::after  { background: #34D399; }
+.kpi-card-green .kpi-card-icon { background: rgba(34,197,94,0.5); color: #4ade80; opacity: 0.18; }
+.kpi-card-orange::before { background: linear-gradient(135deg,#f97316,transparent); }
+.kpi-card-orange::after  { background: #E40006; }
+.kpi-card-orange .kpi-card-icon { background: rgba(249,115,22,0.5); color: #fb923c; opacity: 0.18; }
+.kpi-card-purple::before { background: linear-gradient(135deg,#8b5cf6,transparent); }
+.kpi-card-purple::after  { background: #8b5cf6; }
+.kpi-card-purple .kpi-card-icon { background: rgba(139,92,246,0.5); color: #a78bfa; opacity: 0.18; }
+.kpi-card-teal::before { background: linear-gradient(135deg,#14b8a6,transparent); }
+.kpi-card-teal::after  { background: #14b8a6; }
+.kpi-card-teal .kpi-card-icon { background: rgba(20,184,166,0.5); color: #2dd4bf; opacity: 0.18; }
+.kpi-label { font-size: 11px; color: var(--text3); margin-bottom: 8px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+.kpi-value { font-size: 32px; font-weight: 700; line-height: 1; }
+.kpi-sub { font-size: 12px; color: var(--text3); margin-top: 6px; }
+
+/* ── Funnel Chart ── */
+.funnel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.funnel-label { width: 88px; font-size: 11px; color: var(--text3); text-align: right; flex-shrink: 0; }
+.funnel-bar-wrap { flex: 1; height: 26px; background: rgba(255,255,255,0.04); border-radius: 6px; overflow: hidden; }
+.funnel-bar {
+  height: 100%; border-radius: 6px; width: 0;
+  display: flex; align-items: center; padding-left: 10px;
+  font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.9);
+  transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  white-space: nowrap; overflow: hidden;
+}
+.funnel-count { width: 28px; font-size: 13px; font-weight: 700; color: var(--text); flex-shrink: 0; text-align: right; }
+
+/* ── Employee Cards ── */
+.emp-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 14px;
+}
+@media(max-width:900px) { .emp-cards-grid { grid-template-columns: repeat(2,1fr); } }
+@media(max-width:560px) { .emp-cards-grid { grid-template-columns: 1fr; } }
+.emp-card {
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.emp-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.3); }
+.emp-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.emp-avatar {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 15px; color: #fff;
+  flex-shrink: 0;
+}
+.emp-card-name { font-size: 14px; font-weight: 700; }
+.emp-card-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.emp-metrics { display: flex; gap: 0; margin-bottom: 12px; }
+.emp-metric { flex: 1; text-align: center; border-right: 1px solid var(--border); }
+.emp-metric:last-child { border-right: none; }
+.emp-metric-val { display: block; font-size: 20px; font-weight: 700; line-height: 1; }
+.emp-metric-lbl { display: block; font-size: 10px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+.emp-status-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.emp-status-row span { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 99px; }
+.dot-draft { background: rgba(107,117,146,0.2); color: var(--text3); }
+.dot-sent { background: rgba(59,130,246,0.2); color: #60a5fa; }
+.dot-approved { background: rgba(34,197,94,0.2); color: #4ade80; }
+.dot-won { background: rgba(34,197,94,0.2); color: #4ade80; }
+.emp-progress-bar { background: var(--navy); border-radius: 99px; height: 5px; overflow: hidden; }
+.emp-progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg,#22c55e,#4ade80); width: 0; transition: width 1s cubic-bezier(0.34,1.56,0.64,1); }
+
+/* ── Lead assignee tag ── */
+.lead-assignee { font-size: 11px; color: var(--text3); display: inline-flex; align-items: center; gap: 3px; margin-top: 3px; }
+.lead-assignee.unassigned { color: #fbbf24; }
+
+/* ── Quick Actions ── */
+.quick-action {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px;
+  background: var(--navy3);
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+  width: 100%; text-align: left; font-family: inherit; color: var(--text);
+  margin-bottom: 8px;
+  font-size: 13px; font-weight: 500;
+}
+.quick-action:hover { background: var(--navy4); transform: translateX(3px); }
+.quick-action-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.quick-action-badge { margin-left: auto; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+
+/* ── Recent lead cards ── */
+.recent-lead-card {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.recent-lead-card:last-child { border-bottom: none; }
+.recent-lead-card:hover .recent-lead-name { color: var(--red); }
+.recent-lead-name { font-size: 13px; font-weight: 600; transition: color 0.15s; }
+.recent-lead-meta { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes shimmerBg {
+  0%   { background-position: -800px 0; }
+  100% { background-position:  800px 0; }
+}
+.anim-fadeInUp { animation: fadeInUp 0.4s cubic-bezier(0.4,0,0.2,1) both; }
+.anim-fadeIn   { animation: fadeIn 0.25s ease both; }
+.anim-scaleIn  { animation: scaleIn 0.22s cubic-bezier(0.4,0,0.2,1) both; }
+.skeleton {
+  background: linear-gradient(90deg, #1a2236 25%, #243050 50%, #1a2236 75%);
+  background-size: 800px 100%;
+  animation: shimmerBg 1.5s infinite linear;
+  border-radius: 8px; color: transparent; user-select: none;
+}
+
+/* ── Cursor ── */
+.cursor-dot {
+  width: 8px; height: 8px;
+  background: #E40006;
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 99999;
+  transform: translate(-50%,-50%);
+  transition: width 0.15s ease, height 0.15s ease, background 0.2s ease, opacity 0.3s ease;
+}
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 2px solid rgba(228,0,6,0.55);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 99998;
+  transform: translate(-50%,-50%);
+  transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+}
+.cursor-glow {
+  width: 110px; height: 110px;
+  background: radial-gradient(circle, rgba(228,0,6,0.07) 0%, transparent 70%);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 99990;
+  transform: translate(-50%,-50%);
+  transition: opacity 0.3s ease;
+}
+.cursor-dot.hover { width: 12px; height: 12px; background: #ff4444; }
+.cursor-ring.hover { width: 48px; height: 48px; border-color: rgba(228,0,6,0.35); }
+.cursor-dot.click { transform: translate(-50%,-50%) scale(0.65); }
+.cursor-ring.click { width: 22px; height: 22px; }
+.cursor-dot.hidden, .cursor-ring.hidden, .cursor-glow.hidden { opacity: 0; }
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Password toggle ── */
+.pwd-wrap { position: relative; }
+.pwd-wrap input { padding-right: 42px; }
+.pwd-eye {
+  position: absolute; right: 0; top: 0; bottom: 0;
+  width: 40px;
+  display: flex; align-items: center; justify-content: center;
+  background: none; border: none; cursor: pointer;
+  color: var(--text3);
+  transition: color 0.15s;
+}
+.pwd-eye:hover { color: var(--text); }
+
+/* ── Toast ── */
+#toast-container {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  z-index: 9999;
+  display: flex; flex-direction: column; gap: 8px;
+  max-width: 340px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--navy3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  animation: slideIn .2s ease;
+  pointer-events: all;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.toast-success { border-left: 3px solid var(--green); }
+.toast-error { border-left: 3px solid var(--red); }
+.toast-info { border-left: 3px solid var(--blue); }
+@keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+@keyframes slideOut { from { opacity: 1; } to { opacity: 0; transform: translateX(20px); } }
+.toast.out { animation: slideOut .2s ease forwards; }
+
+/* ── Modal ── */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+}
+.modal {
+  background: var(--navy2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  width: 100%; max-width: 640px;
+  max-height: 90vh;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.modal-lg { max-width: 900px; }
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0;
+  background: var(--navy2);
+  z-index: 10;
+}
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-body { padding: 24px; flex: 1; }
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+  position: sticky; bottom: 0;
+  background: var(--navy2);
+}
+.btn-close {
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); padding: 4px; border-radius: 6px;
+  transition: color .15s; display: flex; align-items: center;
+}
+.btn-close:hover { color: var(--text); }
+
+/* ── Login screen ── */
+#login-screen {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 70% 10%, #1a0305 0%, #0A0F1E 45%, #060c1a 100%);
+}
+#login-bg {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.login-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: orbPulse 6s ease-in-out infinite;
+}
+.login-orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(228,0,6,0.18) 0%, transparent 70%);
+  top: -150px; right: -150px;
+  animation-delay: 0s;
+}
+.login-orb-2 {
+  width: 380px; height: 380px;
+  background: radial-gradient(circle, rgba(37,99,235,0.12) 0%, transparent 70%);
+  bottom: -100px; left: -100px;
+  animation-delay: 3s;
+}
+.login-orb-3 {
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(228,0,6,0.08) 0%, transparent 70%);
+  bottom: 20%; right: 10%;
+  animation-delay: 1.5s;
+}
+@keyframes orbPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+.login-box {
+  width: 100%; max-width: 420px;
+  background: rgba(10, 16, 32, 0.72);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-top-color: rgba(228,0,6,0.25);
+  border-radius: 24px;
+  padding: 44px 40px;
+  position: relative;
+  z-index: 10;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(228,0,6,0.06) inset;
+  animation: loginCardIn 0.55s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+@keyframes loginCardIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.login-box::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 55%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(228,0,6,0.7), transparent);
+  border-radius: 99px;
+}
+.login-logo {
+  text-align: center; margin-bottom: 36px;
+}
+.login-logo .logo-icon {
+  width: 64px; height: 64px;
+  background: linear-gradient(135deg, #E40006 0%, #ff2929 100%);
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 26px; color: #fff;
+  margin: 0 auto 16px;
+  box-shadow: 0 8px 32px rgba(228,0,6,0.45), 0 0 0 1px rgba(228,0,6,0.3);
+  animation: iconGlow 3s ease-in-out infinite;
+}
+@keyframes iconGlow {
+  0%, 100% { box-shadow: 0 8px 32px rgba(228,0,6,0.45), 0 0 0 1px rgba(228,0,6,0.3); }
+  50% { box-shadow: 0 8px 52px rgba(228,0,6,0.75), 0 0 0 2px rgba(228,0,6,0.5); }
+}
+.login-logo h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+.login-logo p { font-size: 12px; color: var(--text3); margin-top: 5px; letter-spacing: 0.3px; }
+.login-tabs {
+  display: flex;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 28px;
+}
+.login-tab {
+  flex: 1; padding: 9px;
+  border-radius: 9px;
+  border: none; background: none;
+  cursor: pointer; font-size: 13px; font-weight: 600;
+  color: var(--text3);
+  transition: all 0.2s ease;
+}
+.login-tab.active {
+  background: linear-gradient(135deg, rgba(228,0,6,0.22), rgba(228,0,6,0.12));
+  color: #ff7070;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 0 12px rgba(228,0,6,0.1);
+}
+/* Login input glow */
+#login-screen .form-group input,
+#login-screen .form-group select {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+#login-screen .form-group input:focus,
+#login-screen .form-group select:focus {
+  border-color: rgba(228,0,6,0.5) !important;
+  box-shadow: 0 0 0 3px rgba(228,0,6,0.12) !important;
+  outline: none;
+}
+/* Sign In button shimmer */
+#login-screen .btn-primary {
+  background: linear-gradient(135deg, #E40006 0%, #c00005 100%);
+  box-shadow: 0 4px 20px rgba(228,0,6,0.35);
+  border: none;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+#login-screen .btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -120%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  animation: btnShimmer 2.8s ease-in-out infinite;
+}
+@keyframes btnShimmer {
+  0% { left: -120%; }
+  55%, 100% { left: 160%; }
+}
+#login-screen .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 36px rgba(228,0,6,0.55);
+}
+#login-screen .btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 16px rgba(228,0,6,0.35);
+}
+
+/* ── Search bar ── */
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--navy3);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 0 12px;
+}
+.search-bar input {
+  background: none; border: none; padding: 10px 0;
+  flex: 1; font-size: 13px;
+  min-height: 0;
+}
+.search-bar input:focus { outline: none; }
+
+/* ── Section tabs (BOM) ── */
+.section-tabs {
+  display: flex; gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.section-tabs::-webkit-scrollbar { display: none; }
+.section-tab {
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+  background: var(--navy3);
+  color: var(--text2);
+  border: 1px solid var(--border2);
+  transition: all .15s;
+  min-height: 36px;
+}
+.section-tab.active { background: var(--red); color: #fff; border-color: var(--red); }
+.section-tab:hover:not(.active) { background: var(--navy4); color: var(--text); }
+
+/* ── BOM table ── */
+.bom-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.bom-table th {
+  text-align: left; padding: 8px 10px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text3); text-transform: uppercase;
+  letter-spacing: .05em;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.bom-table td { padding: 6px 6px; vertical-align: middle; }
+.bom-table tr:hover td { background: rgba(255,255,255,.02); }
+.bom-table input, .bom-table select {
+  background: var(--navy3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  min-height: 36px;
+  width: 100%;
+}
+.bom-table input:focus, .bom-table select:focus { border-color: var(--red); outline: none; }
+.col-sno { width: 36px; }
+.col-desc { min-width: 200px; }
+.col-brand { width: 90px; }
+.col-spec { min-width: 160px; }
+.col-hsn { width: 80px; }
+.col-qty { width: 70px; }
+.col-unit { width: 70px; }
+.col-price { width: 90px; }
+.col-gst { width: 60px; }
+.col-total { width: 90px; text-align: right; }
+.col-del { width: 36px; }
+
+/* ── Summary box ── */
+.summary-box {
+  background: var(--navy3);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+.summary-row {
+  display: flex; justify-content: space-between;
+  font-size: 13px; padding: 4px 0;
+  color: var(--text2);
+}
+.summary-row.total {
+  font-size: 15px; font-weight: 700;
+  color: var(--text);
+  border-top: 1px solid var(--border2);
+  margin-top: 8px; padding-top: 8px;
+}
+
+/* ── File upload zone ── */
+.upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: 10px;
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.upload-zone:hover { border-color: var(--red); }
+.upload-zone p { color: var(--text3); font-size: 13px; margin-top: 8px; }
+
+/* ── Chart ── */
+canvas { max-width: 100%; }
+
+/* ── Drag handle ── */
+.drag-handle { cursor: grab; color: var(--text3); padding: 4px; }
+.drag-handle:active { cursor: grabbing; }
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center; padding: 48px 24px;
+  color: var(--text3);
+}
+.empty-state svg { opacity: .3; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ── Mobile responsive ── */
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; }
+  #sidebar {
+    transform: translateX(-100%);
+    width: 260px;
+  }
+  #sidebar.open {
+    transform: translateX(0);
+  }
+  #sidebar-overlay.visible { display: block; }
+  #main { margin-left: 0; }
+  #menu-toggle { display: flex; align-items: center; justify-content: center; }
+  #content { padding: 16px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .form-row.cols-2, .form-row.cols-3 { grid-template-columns: 1fr; }
+  .modal { max-width: 100%; border-radius: 12px; }
+  .modal-lg { max-width: 100%; }
+  #topbar { padding: 0 16px; }
+  .bom-table { display: block; }
+  .hide-mobile { display: none !important; }
+  .btn { min-height: 44px; }
+  input, select, textarea { font-size: 16px !important; } /* Prevent iOS zoom */
+}
+@media (max-width: 480px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .login-box { padding: 28px 20px; }
+}
+
+/* ── Print ── */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  #app { display: block; }
+  #sidebar, #topbar { display: none !important; }
+  #main { margin: 0; }
+  #content { padding: 0; }
+  .no-print { display: none !important; }
+  .card { border: 1px solid #ddd; break-inside: avoid; }
+  .print-only { display: block !important; }
+}
+.print-only { display: none; }
+
+/* ── Misc ── */
+.flex { display: flex; }
+.items-center { align-items: center; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.ml-auto { margin-left: auto; }
+.text-right { text-align: right; }
+.text-sm { font-size: 12px; }
+.text-muted { color: var(--text3); }
+.font-bold { font-weight: 700; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-4 { margin-bottom: 16px; }
+.w-full { width: 100%; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+@media (max-width: 768px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+.inr::before { content: '₹'; }
+</style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <canvas id="login-bg"></canvas>
+  <div class="login-orb login-orb-1"></div>
+  <div class="login-orb login-orb-2"></div>
+  <div class="login-orb login-orb-3"></div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <h1>Quotation Maker</h1>
+      <p>S S Power System &bull; Subtech Control Systems</p>
+    </div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="setLoginTab('admin')">Admin</button>
+      <button class="login-tab" onclick="setLoginTab('employee')">Employee</button>
+    </div>
+    <div id="admin-form">
+      <div class="form-group">
+        <label>Admin Password</label>
+        <div class="pwd-wrap">
+          <input type="password" id="admin-pwd" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button type="button" class="pwd-eye" onclick="togglePwd(this)" tabindex="-1" aria-label="Toggle password visibility">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="emp-form" style="display:none">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="emp-name" placeholder="Enter your name" autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('emp-pin').focus()">
+      </div>
+      <div class="form-group">
+        <label>PIN</label>
+        <div class="pwd-wrap">
+          <input type="password" id="emp-pin" placeholder="Enter 4-6 digit PIN" maxlength="6" onkeydown="if(event.key==='Enter')doLogin()">
+          <button type="button" class="pwd-eye" onclick="togglePwd(this)" tabindex="-1" aria-label="Toggle PIN visibility">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary w-full" onclick="doLogin()">Sign In</button>
+    <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:20px;letter-spacing:0.4px">Subtech Control Systems &bull; Greater Noida</p>
+  </div>
+</div>
+
+<!-- App Shell -->
+<div id="app" style="display:none">
+  <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+  <aside id="sidebar">
+    <div id="sidebar-logo">
+      <div class="logo-icon" style="background:none;padding:0;width:40px;height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="10" fill="#E40006"/>
+          <!-- S -->
+          <path d="M8 12.5C8 10.5 9.5 9 12 9H18C20 9 21.5 10.5 21.5 12.5C21.5 14.5 20 15.5 18 16L12 17.5C10 18 8.5 19.5 8.5 21.5C8.5 23.5 10 25 12.5 25H19C21 25 22.5 23.5 22.5 21.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- T -->
+          <path d="M25 9H37M31 9V25" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Underline accent -->
+          <rect x="8" y="29" width="24" height="2.5" rx="1.25" fill="rgba(255,255,255,0.35)"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <div>Subtech CRM</div>
+        <div class="logo-sub">S S Power System</div>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-group">
+        <div class="nav-label">Main</div>
+        <a class="nav-item admin-only active" onclick="showPage('dashboard')" data-page="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Dashboard
+        </a>
+        <a class="nav-item" onclick="showPage('quotations')" data-page="quotations">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+          Quotations
+        </a>
+        <a class="nav-item" onclick="showPage('leads')" data-page="leads">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Leads
+        </a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Catalog</div>
+        <a class="nav-item" onclick="showPage('pricedb')" data-page="pricedb">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Price Database
+        </a>
+        <a class="nav-item admin-only" onclick="showPage('panel-types')" data-page="panel-types">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Panel Types
+        </a>
+      </div>
+      <div class="nav-group admin-only">
+        <div class="nav-label">Admin</div>
+        <a class="nav-item" onclick="showPage('employees')" data-page="employees">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Employees
+        </a>
+        <a class="nav-item" onclick="showPage('settings')" data-page="settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </a>
+      </div>
+    </nav>
+    <div id="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">Admin</div>
+          <div class="user-role" id="user-role-display">Administrator</div>
+        </div>
+        <button class="btn-logout" onclick="doLogout()" title="Sign out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="main">
+    <div id="topbar">
+      <button id="menu-toggle" onclick="toggleSidebar()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <h1 id="page-title">Dashboard</h1>
+      <div id="topbar-actions" class="flex gap-2 ml-auto"></div>
+    </div>
+    <div id="content">
+      <!-- Pages injected here -->
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  GLOBALS
+// ═══════════════════════════════════════════════════
+let currentUser = null;
+let currentPage = 'dashboard';
+let settings = {};
+let employees = [];
+let panelTypes = [];
+
+// BOM state
+let bom = { v: 2, sections: { input:[], input_addons:[], output:[], output_addons:[], wiring:[], panel:[], busbar:[] } };
+let currentSection = 'input';
+let currentQId = null;
+let currentQNum = null;
+
+// ═══════════════════════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════════════════════
+// Row data cache - avoids JSON serialization in onclick attributes
+window._rc = {};
+function esc(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function inr(n) {
+  const num = parseFloat(n) || 0;
+  return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtDate(s) {
+  if (!s) return '';
+  return new Date(s).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function debounce(fn, ms=300) {
+  let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+}
+
+// ═══════════════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════════════
+function toast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.innerHTML = `<span>${esc(msg)}</span>`;
+  c.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 200);
+  }, 3500);
+}
+
+// ═══════════════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════════════
+async function api(method, url, body, opts={}) {
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: body instanceof FormData ? {} : { 'Content-Type': 'application/json' },
+      body: body instanceof FormData ? body : (body ? JSON.stringify(body) : undefined),
+      ...opts
+    });
+    if (res.status === 401) {
+      currentUser = null;
+      showLogin();
+      return null;
+    }
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('application/json')) return await res.json();
+    return { ok: res.ok };
+  } catch (e) {
+    toast('Network error: ' + e.message, 'error');
+    return null;
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  SIDEBAR MOBILE
+// ═══════════════════════════════════════════════════
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  const o = document.getElementById('sidebar-overlay');
+  s.classList.toggle('open');
+  o.classList.toggle('visible');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('visible');
+}
+
+// ═══════════════════════════════════════════════════
+//  AUTH
+// ═══════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════
+//  LOGIN CANVAS ANIMATION
+// ═══════════════════════════════════════════════════
+(function initLoginCanvas() {
+  const canvas = document.getElementById('login-bg');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, nodes, raf;
+  const NODE_COUNT = 55;
+  const LINK_DIST = 130;
+  const COLORS = [
+    'rgba(228,0,6,',
+    'rgba(59,130,246,',
+    'rgba(228,0,6,',
+  ];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randomNode() {
+    const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: (Math.random() - 0.5) * 0.28,
+      r: Math.random() * 1.6 + 0.6,
+      color: c,
+      alpha: Math.random() * 0.5 + 0.2,
+    };
+  }
+
+  function init() {
+    resize();
+    nodes = Array.from({ length: NODE_COUNT }, randomNode);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // draw links
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x;
+        const dy = nodes[i].y - nodes[j].y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < LINK_DIST) {
+          const op = (1 - d / LINK_DIST) * 0.18;
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = nodes[i].color + op + ')';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+    // draw nodes
+    for (const n of nodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = n.color + n.alpha + ')';
+      ctx.fill();
+      // tick mark on some nodes for circuit look
+      if (n.r > 1.8) {
+        ctx.beginPath();
+        ctx.moveTo(n.x + n.r + 4, n.y);
+        ctx.lineTo(n.x + n.r + 10, n.y);
+        ctx.strokeStyle = n.color + (n.alpha * 0.5) + ')';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+      // update position
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < -20) n.x = W + 20;
+      if (n.x > W + 20) n.x = -20;
+      if (n.y < -20) n.y = H + 20;
+      if (n.y > H + 20) n.y = -20;
+    }
+    raf = requestAnimationFrame(draw);
+  }
+
+  function start() { init(); draw(); }
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
+
+  window.addEventListener('resize', () => { resize(); });
+  // Start when login screen is visible, stop when hidden
+  const observer = new MutationObserver(() => {
+    const visible = document.getElementById('login-screen')?.style.display !== 'none';
+    visible ? (raf || start()) : stop();
+  });
+  observer.observe(document.getElementById('login-screen'), { attributes: true, attributeFilter: ['style'] });
+  start();
+})();
+
+let loginTab = 'admin';
+function setLoginTab(tab) {
+  loginTab = tab;
+  document.querySelectorAll('.login-tab').forEach((el,i) => el.classList.toggle('active', (i===0&&tab==='admin')||(i===1&&tab==='employee')));
+  document.getElementById('admin-form').style.display = tab==='admin'?'':'none';
+  document.getElementById('emp-form').style.display = tab==='employee'?'':'none';
+}
+
+// Employee name is now a free-text input — no dropdown list needed
+
+function togglePwd(btn) {
+  const input = btn.previousElementSibling;
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  const svg = btn.querySelector('.eye-icon');
+  svg.innerHTML = isHidden
+    ? `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`
+    : `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+  btn.style.color = isHidden ? 'var(--text)' : '';
+}
+
+async function doLogin() {
+  if (loginTab === 'admin') {
+    const password = document.getElementById('admin-pwd').value;
+    if (!password) return toast('Enter admin password', 'error');
+    const res = await api('POST', '/api/auth/login', { type:'admin', password });
+    if (!res) return;
+    if (res.error) return toast(res.message, 'error');
+    currentUser = res.user;
+    initApp();
+  } else {
+    const name = document.getElementById('emp-name').value;
+    const pin = document.getElementById('emp-pin').value;
+    if (!name.trim()) return toast('Enter your name', 'error');
+    if (!pin) return toast('Enter your PIN', 'error');
+    const res = await api('POST', '/api/auth/login', { type:'employee', name, pin });
+    if (!res) return;
+    if (res.error) return toast(res.message, 'error');
+    currentUser = res.user;
+    initApp();
+  }
+}
+
+async function doLogout() {
+  await api('POST', '/api/auth/logout');
+  currentUser = null;
+  showLogin();
+}
+
+function showLogin() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('admin-pwd').value = '';
+  document.getElementById('emp-pin').value = '';
+}
+
+async function initApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+
+  // Load global data
+  const [s, emps, pt] = await Promise.all([
+    api('GET', '/api/settings'),
+    api('GET', '/api/employees'),
+    api('GET', '/api/panel-types')
+  ]);
+  settings = s || {};
+  employees = emps || [];
+  panelTypes = pt || [];
+
+  // Update UI for role
+  const isAdmin = ['admin','superadmin'].includes(currentUser.role);
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? '' : 'none');
+  document.getElementById('user-avatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('user-name-display').textContent = currentUser.name;
+  document.getElementById('user-role-display').textContent = isAdmin ? 'Administrator' : 'Employee';
+
+  showPage(isAdmin ? 'dashboard' : 'quotations');
+}
+
+// Check session on load
+(async function() {
+  const res = await api('GET', '/api/auth/me');
+  if (res && res.user) {
+    currentUser = res.user;
+    initApp();
+  }
+})();
+
+// ═══════════════════════════════════════════════════
+//  PAGE ROUTER
+// ═══════════════════════════════════════════════════
+function showPage(page) {
+  currentPage = page;
+  closeSidebar();
+
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  if (page === 'dashboard' && !isAdmin) { page = 'quotations'; }
+  if ((page === 'settings' || page === 'employees' || page === 'panel-types') && !isAdmin) {
+    toast('Admin access required', 'error');
+    return;
+  }
+
+  // Cleanup cursor + particles when leaving dashboard
+  if (_cursorCleanup) { _cursorCleanup(); _cursorCleanup = null; }
+  destroyDashboardParticles();
+
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+
+  const titles = {
+    dashboard: 'Dashboard', quotations: 'Quotations', leads: 'Leads',
+    pricedb: 'Price Database', 'panel-types': 'Panel Types',
+    employees: 'Employees', settings: 'Settings',
+    'quotation-editor': 'Quotation Editor'
+  };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  document.getElementById('topbar-actions').innerHTML = '';
+
+  // Page fade transition
+  const contentEl = document.getElementById('content');
+  if (contentEl) { contentEl.style.opacity = '0'; contentEl.style.transition = 'none'; }
+
+  const pages = {
+    dashboard: renderDashboard,
+    quotations: renderQuotations,
+    leads: renderLeads,
+    pricedb: renderPriceDB,
+    'panel-types': renderPanelTypes,
+    employees: renderEmployees,
+    settings: renderSettings
+  };
+  if (pages[page]) pages[page]();
+
+  // Fade in content
+  requestAnimationFrame(() => {
+    if (contentEl) {
+      contentEl.style.transition = 'opacity 0.25s ease';
+      contentEl.style.opacity = '1';
+    }
+  });
+
+  // Init cursor + particles on dashboard
+  if (page === 'dashboard') {
+    setTimeout(() => {
+      _cursorCleanup = initCursor();
+      initDashboardParticles();
+    }, 300);
+  }
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  DASHBOARD
+// ═══════════════════════════════════════════════════
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function fmtLakh(v) {
+  const n = parseFloat(v) || 0;
+  if (n >= 100000) return 'Rs ' + (n/100000).toFixed(2) + 'L';
+  if (n >= 1000) return 'Rs ' + (n/1000).toFixed(1) + 'K';
+  return 'Rs ' + Math.round(n);
+}
+
+const EMP_COLORS = ['#E40006','#3B82F6','#34D399','#FBBF24','#A78BFA','#F472B6','#FB923C'];
+
+async function renderDashboard() {
+  const c = document.getElementById('content');
+  c.innerHTML = `<div style="color:var(--text3);text-align:center;padding:40px">Loading...</div>`;
+  const stats = await api('GET', '/api/stats');
+  if (!stats) return;
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const todayStr = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const userName = currentUser ? currentUser.name : 'there';
+
+  // Employee cards
+  const empList = stats.employeeStats || [];
+  const empCards = empList.length
+    ? empList.map((e, idx) => {
+        const color = EMP_COLORS[idx % EMP_COLORS.length];
+        const initials = e.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+        return `<div class="emp-card anim-fadeInUp" style="border-top:3px solid ${color};animation-delay:${idx*70}ms">
+          <div class="emp-card-header">
+            <div class="emp-avatar" style="background:${color}">${esc(initials)}</div>
+            <div>
+              <div class="emp-card-name">${esc(e.name)}</div>
+              <div class="emp-card-sub">Performance overview</div>
+            </div>
+          </div>
+          <div class="emp-metrics">
+            <div class="emp-metric">
+              <span class="emp-metric-val" data-countup="${e.total}">${e.total}</span>
+              <span class="emp-metric-lbl">Quotes</span>
+            </div>
+            <div class="emp-metric">
+              <span class="emp-metric-val">${e.total_leads}</span>
+              <span class="emp-metric-lbl">Leads</span>
+            </div>
+            <div class="emp-metric">
+              <span class="emp-metric-val" style="color:#4ade80">${e.win_rate}%</span>
+              <span class="emp-metric-lbl">Win rate</span>
+            </div>
+          </div>
+          <div class="emp-status-row">
+            <span class="dot-draft">Draft: ${e.draft}</span>
+            <span class="dot-sent">Sent: ${e.sent}</span>
+            <span class="dot-won">Won: ${e.won||0}</span>
+          </div>
+          <div class="emp-progress-bar">
+            <div class="emp-progress-fill" data-width="${e.win_rate}"></div>
+          </div>
+        </div>`;
+      }).join('')
+    : `<div style="text-align:center;color:var(--text3);padding:24px;font-size:13px">No employees found</div>`;
+
+  // Pipeline funnel data
+  const FUNNEL_ORDER = ['New','Contacted','Interested','Quoted','Won','Lost'];
+  const FUNNEL_COLORS = { New:'#3b82f6', Contacted:'#f59e0b', Interested:'#8b5cf6', Quoted:'#06b6d4', Won:'#22c55e', Lost:'#ef4444' };
+  const ppl = stats.pipeline || {};
+  const maxPpl = Math.max(...FUNNEL_ORDER.map(s => ppl[s]||0), 1);
+  const funnelRows = FUNNEL_ORDER
+    .filter(s => (ppl[s]||0) > 0)
+    .map(s => {
+      const cnt = ppl[s] || 0;
+      const pct = Math.round((cnt / maxPpl) * 100);
+      const col = FUNNEL_COLORS[s] || '#6b7592';
+      return `<div class="funnel-row">
+        <div class="funnel-label">${s}</div>
+        <div class="funnel-bar-wrap">
+          <div class="funnel-bar" data-width="${pct}%" style="background:${col}">${cnt > 2 ? cnt : ''}</div>
+        </div>
+        <div class="funnel-count">${cnt}</div>
+      </div>`;
+    }).join('') || `<div style="text-align:center;color:var(--text3);padding:24px;font-size:13px">No leads yet</div>`;
+
+  // Recent leads
+  const recentLeadsHtml = (stats.recentLeads||[]).length
+    ? (stats.recentLeads||[]).map(l => {
+        const assignee = l.assigned_to || '';
+        const unassigned = !assignee;
+        return `<div class="recent-lead-card" onclick="showPage('leads')">
+          <div class="recent-lead-name">${esc(l.customer_name)}</div>
+          <div class="recent-lead-meta">
+            <span class="badge badge-${(l.status||'new').toLowerCase().replace(' ','-')}">${esc(l.status||'New')}</span>
+            <span class="badge badge-${(l.priority||'medium').toLowerCase()}">${esc(l.priority||'Medium')}</span>
+            <span class="lead-assignee ${unassigned?'unassigned':''}">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/></svg>
+              ${unassigned ? 'Unassigned' : esc(assignee)}
+            </span>
+          </div>
+        </div>`;
+      }).join('')
+    : `<div style="text-align:center;color:var(--text3);padding:16px;font-size:13px">No leads yet</div>`;
+
+  // Recent quotations (cards)
+  const recentQHtml = (stats.recent||[]).length
+    ? (stats.recent||[]).map(q => `
+        <div style="padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="openQuotationEditor(${q.id})">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+            <b style="color:var(--red);font-size:13px">${esc(q.q_number)}</b>
+            <span class="badge badge-${(q.status||'draft').toLowerCase().replace(' ','-')}">${esc(q.status)}</span>
+          </div>
+          <div style="font-size:13px;color:var(--text2)">${esc(q.customer_name)}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">${esc(q.panel_type||'')}</div>
+        </div>`).join('')
+    : `<div style="text-align:center;color:var(--text3);padding:16px;font-size:13px">No quotations yet</div>`;
+
+  c.innerHTML = `
+  <div class="welcome-strip anim-fadeInUp">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+      <div>
+        <div class="welcome-greeting">${getGreeting()}, ${esc(userName)}.</div>
+        <div class="welcome-sub">Here is your business snapshot for today.</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="welcome-date">${todayStr}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-card-red anim-fadeInUp" style="animation-delay:60ms">
+      <div class="kpi-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      </div>
+      <div class="kpi-label">Total Quotations</div>
+      <div class="kpi-value" id="kv-quotes">${stats.totalQuotations}</div>
+      <div class="kpi-sub">${stats.draftCount} drafts &bull; ${stats.sentCount} sent</div>
+    </div>
+    <div class="kpi-card kpi-card-blue anim-fadeInUp" style="animation-delay:120ms">
+      <div class="kpi-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+      </div>
+      <div class="kpi-label">Active Leads</div>
+      <div class="kpi-value" style="color:#fbbf24" id="kv-leads">${stats.activeLeads}</div>
+      <div class="kpi-sub">${stats.newLeadCount} new this period</div>
+    </div>
+    <div class="kpi-card kpi-card-green anim-fadeInUp" style="animation-delay:180ms">
+      <div class="kpi-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="kpi-label">Deals Won</div>
+      <div class="kpi-value" style="color:#34D399" id="kv-won">${stats.wonDeals}</div>
+      <div class="kpi-sub">Closed &amp; won</div>
+    </div>
+    <div class="kpi-card kpi-card-orange anim-fadeInUp" style="animation-delay:240ms">
+      <div class="kpi-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="kpi-label">Pipeline Value</div>
+      <div class="kpi-value" style="color:#fb923c;font-size:22px" id="kv-pipe">${fmtLakh(stats.pipelineValue)}</div>
+      <div class="kpi-sub">Active quotations sent</div>
+    </div>
+  </div>
+
+  <div class="grid-2 mb-4">
+    <div class="card anim-fadeInUp" style="animation-delay:100ms">
+      <div class="card-header">
+        <span class="card-title">Quotations This Year</span>
+        <span style="font-size:12px;color:var(--text3)">${new Date().getFullYear()}</span>
+      </div>
+      <canvas id="chart-monthly" height="170"></canvas>
+    </div>
+    <div class="card anim-fadeInUp" style="animation-delay:160ms">
+      <div class="card-header">
+        <span class="card-title">Lead Pipeline</span>
+        <span style="font-size:12px;color:var(--text3)">${stats.activeLeads} active</span>
+      </div>
+      <div style="padding:16px 8px 8px" id="funnel-container">${funnelRows}</div>
+    </div>
+  </div>
+
+  <div class="card mb-4 anim-fadeInUp" style="animation-delay:200ms">
+    <div class="card-header">
+      <span class="card-title">Employee Performance</span>
+      <span style="font-size:12px;color:var(--text3)">${empList.length} members</span>
+    </div>
+    <div class="emp-cards-grid" style="padding:4px 4px 8px">${empCards}</div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1.2fr 1fr 0.8fr;gap:16px;margin-bottom:24px" class="anim-fadeInUp" style="animation-delay:260ms">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent Quotations</span>
+        <button class="btn btn-sm btn-secondary" onclick="showPage('quotations')">View all</button>
+      </div>
+      <div style="padding:0 4px">${recentQHtml}</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Recent Leads</span>
+        <button class="btn btn-sm btn-secondary" onclick="showPage('leads')">View all</button>
+      </div>
+      <div style="padding:0 4px">${recentLeadsHtml}</div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Quick Actions</span></div>
+      <div style="padding:4px">
+        <button class="quick-action" onclick="newQuotation()" style="border-left-color:#E40006">
+          <div class="quick-action-icon" style="background:rgba(228,0,6,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E40006" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          New Quotation
+        </button>
+        <button class="quick-action" onclick="openLeadForm()" style="border-left-color:#fbbf24">
+          <div class="quick-action-icon" style="background:rgba(251,191,36,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          New Lead
+        </button>
+        <button class="quick-action" onclick="showPage('employees')" style="border-left-color:#a78bfa">
+          <div class="quick-action-icon" style="background:rgba(167,139,250,0.15)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          Employees
+          <span class="quick-action-badge" style="background:rgba(167,139,250,0.2);color:#a78bfa">${stats.totalEmployees}</span>
+        </button>
+      </div>
+    </div>
+  </div>`;
+
+  // Animate bar chart
+  drawBarChart('chart-monthly', MONTHS, stats.monthly, '#E40006');
+
+  // Animate funnel bars after render
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.funnel-bar').forEach((bar, i) => {
+      const w = bar.dataset.width || '0%';
+      bar.style.width = '0';
+      bar.style.transition = `width 0.75s cubic-bezier(0.4,0,0.2,1) ${200 + i*90}ms`;
+      requestAnimationFrame(() => { bar.style.width = w; });
+    });
+    // Animate employee progress bars
+    document.querySelectorAll('.emp-progress-fill').forEach((bar, i) => {
+      const w = bar.dataset.width || '0';
+      bar.style.width = '0';
+      bar.style.transition = `width 1s cubic-bezier(0.34,1.56,0.64,1) ${300 + i*80}ms`;
+      requestAnimationFrame(() => { bar.style.width = w + '%'; });
+    });
+    // Count-up on KPI values
+    [
+      ['kv-quotes', stats.totalQuotations],
+      ['kv-leads', stats.activeLeads],
+      ['kv-won', stats.wonDeals],
+    ].forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) countUp(el, val);
+    });
+    // Magnetic effect on KPI cards
+    document.querySelectorAll('.kpi-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const r = card.getBoundingClientRect();
+        const dx = (e.clientX - r.left - r.width/2) * 0.05;
+        const dy = (e.clientY - r.top - r.height/2) * 0.05;
+        card.style.transform = `translate(${dx}px,${dy}px) translateY(-3px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transition = 'transform 0.4s cubic-bezier(0.4,0,0.2,1)';
+        card.style.transform = '';
+        setTimeout(() => { card.style.transition = ''; }, 400);
+      });
+    });
+  });
+}
+
+function drawBarChart(id, labels, data, color) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth; const H = canvas.offsetHeight;
+  canvas.width = W; canvas.height = H;
+  const max = Math.max(...data, 1);
+  const pad = { t: 10, b: 30, l: 30, r: 10 };
+  const bw = (W - pad.l - pad.r) / labels.length;
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--navy2').trim() || '#111827';
+  ctx.fillRect(0,0,W,H);
+  data.forEach((v, i) => {
+    const bh = Math.max((v / max) * (H - pad.t - pad.b), v > 0 ? 4 : 0);
+    const x = pad.l + i * bw + bw * .15;
+    const y = H - pad.b - bh;
+    if (bh > 0) {
+      const grad = ctx.createLinearGradient(x, y, x, H - pad.b);
+      grad.addColorStop(0, color);
+      grad.addColorStop(1, color + '33');
+      ctx.fillStyle = grad;
+      ctx.globalAlpha = .9;
+      ctx.beginPath();
+      ctx.roundRect(x, y, bw * .7, bh, [4,4,0,0]);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = '#6b7592';
+    ctx.font = '10px DM Sans';
+    ctx.textAlign = 'center';
+    ctx.fillText(labels[i], pad.l + i * bw + bw / 2, H - 8);
+    if (v > 0) {
+      ctx.fillStyle = '#e8eaf0';
+      ctx.fillText(v, pad.l + i * bw + bw / 2, y - 4);
+    }
+  });
+}
+
+function countUp(el, target, duration) {
+  if (!el) return;
+  duration = duration || 1100;
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.floor(target * eased);
+    if (p < 1) requestAnimationFrame(tick);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(tick);
+}
+
+// ═══════════════════════════════════════════════════
+//  QUOTATIONS LIST
+// ═══════════════════════════════════════════════════
+async function renderQuotations() {
+  const c = document.getElementById('content');
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="newQuotation()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Quotation
+    </button>`;
+  c.innerHTML = `
+  <div class="card">
+    <div class="card-header" style="flex-wrap:wrap;gap:10px">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="q-search" placeholder="Search quotations..." oninput="debounce(loadQuotations,300)()">
+      </div>
+      <select id="q-status" onchange="loadQuotations()" style="width:auto;min-width:120px">
+        <option>All</option><option>Draft</option><option>Sent</option>
+        <option>Approved</option><option>Lost</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Q Number</th><th>Customer</th><th>Company</th>
+          <th>Panel Type</th><th>Status</th><th>Date</th>
+          <th>By</th><th class="hide-mobile">Actions</th>
+        </tr></thead>
+        <tbody id="q-tbody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  loadQuotations();
+}
+
+async function loadQuotations() {
+  const q = document.getElementById('q-search')?.value || '';
+  const status = document.getElementById('q-status')?.value || 'All';
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (status !== 'All') params.set('status', status);
+  const data = await api('GET', `/api/quotations?${params}`);
+  const tbody = document.getElementById('q-tbody');
+  if (!data || !tbody) return;
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:32px">No quotations found</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(q => `
+    <tr style="cursor:pointer" onclick="openQuotationEditor(${q.id})">
+      <td><b style="color:var(--red)">${esc(q.q_number)}</b></td>
+      <td>${esc(q.customer_name)}</td>
+      <td class="hide-mobile">${esc(q.customer_company||'')}</td>
+      <td>${esc(q.panel_type||'')}</td>
+      <td><span class="badge badge-${(q.status||'draft').toLowerCase().replace(' ','-')}">${esc(q.status)}</span></td>
+      <td class="hide-mobile">${fmtDate(q.created_at)}</td>
+      <td class="hide-mobile">${esc(q.created_by_name||'')}</td>
+      <td class="hide-mobile" onclick="event.stopPropagation()">
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary btn-icon" onclick="openQuotationEditor(${q.id})" title="Edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+          </button>
+          ${isAdmin ? `<button class="btn btn-sm btn-danger btn-icon" onclick="deleteQuotation(${q.id})" title="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/><path d="M10,11v6"/><path d="M14,11v6"/><path d="M9,6V4a1,1,0,0,1,1-1h4a1,1,0,0,1,1,1v2"/></svg>
+          </button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+async function newQuotation() {
+  const res = await api('POST', '/api/quotations', {
+    customer_name: 'New Customer',
+    status: 'Draft',
+    panel_type: panelTypes.length ? panelTypes[0].name : ''
+  });
+  if (!res || res.error) return toast(res?.message || 'Error creating quotation', 'error');
+  currentQId = res.id;
+  currentQNum = res.q_number;
+  openQuotationEditor(res.id);
+}
+
+async function deleteQuotation(id) {
+  if (!confirm('Delete this quotation? This cannot be undone.')) return;
+  const res = await api('DELETE', `/api/quotations/${id}`);
+  if (res?.error) return toast(res.message, 'error');
+  toast('Quotation deleted', 'success');
+  loadQuotations();
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  QUOTATION EDITOR
+// ═══════════════════════════════════════════════════
+const SECTIONS = [
+  { key:'input', label:'Input Devices' },
+  { key:'input_addons', label:'Input Add-ons' },
+  { key:'output', label:'Output Devices' },
+  { key:'output_addons', label:'Output Add-ons' },
+  { key:'wiring', label:'Wiring' },
+  { key:'panel', label:'Panel & Enclosure' },
+  { key:'busbar', label:'Busbar' }
+];
+const UNITS = ['Nos','Set','Mtr','Kg','Lot','LS','Day','Roll','Pkt','Coil'];
+
+async function openQuotationEditor(id) {
+  currentPage = 'quotation-editor';
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-title').textContent = 'Quotation Editor';
+  closeSidebar();
+
+  const q = await api('GET', `/api/quotations/${id}`);
+  if (!q) return;
+  currentQId = id;
+  currentQNum = q.q_number;
+
+  try { bom = JSON.parse(q.bom_json); } catch(e) { bom = { v:2, sections:{input:[],input_addons:[],output:[],output_addons:[],wiring:[],panel:[],busbar:[]} }; }
+  if (!bom.sections) bom.sections = { input:[],input_addons:[],output:[],output_addons:[],wiring:[],panel:[],busbar:[] };
+  SECTIONS.forEach(s => { if (!bom.sections[s.key]) bom.sections[s.key] = []; });
+
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  const ptOptions = panelTypes.length
+    ? panelTypes.map(pt => `<option value="${esc(pt.name)}" ${q.panel_type===pt.name?'selected':''}>${esc(pt.name)}</option>`).join('')
+    : `<option value="${esc(q.panel_type)}">${esc(q.panel_type)}</option>`;
+
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-secondary btn-sm" onclick="showPage('quotations')">Back</button>
+    <button class="btn btn-secondary btn-sm" onclick="saveQuotation(false)">Save Draft</button>
+    <button class="btn btn-secondary btn-sm" onclick="document.getElementById('q-status-sel').value='Sent';saveQuotation()">Mark as Sent</button>
+    <div style="width:1px;height:26px;background:var(--border);margin:0 4px;align-self:center"></div>
+    <button class="btn btn-secondary btn-sm btn-icon" onclick="downloadQuotationPDF()" title="Download PDF">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Download
+    </button>
+    <button class="btn btn-secondary btn-sm btn-icon" onclick="shareQuotationEmail()" title="Share via Email">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      Email
+    </button>
+    <button class="btn btn-secondary btn-sm btn-icon" onclick="copyQuotationSummary()" title="Copy Summary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      Copy
+    </button>
+    <button class="btn btn-primary btn-sm btn-icon" onclick="printQuotation()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6,9 6,2 18,2 18,9"/><path d="M6,18H4a2,2,0,0,1-2-2V11a2,2,0,0,1,2-2H20a2,2,0,0,1,2,2v5a2,2,0,0,1-2,2H18"/><rect x="6" y="14" width="12" height="8"/></svg>
+      Print PDF
+    </button>`;
+
+  document.getElementById('content').innerHTML = `
+  <!-- Header info -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <span class="card-title">Quotation <span style="color:var(--red)">${esc(q.q_number)}</span></span>
+      <select id="q-status-sel" style="width:auto">
+        ${['Draft','Sent','Approved','Lost'].map(s=>`<option ${q.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label>Customer Name *</label><input id="q-cust-name" value="${esc(q.customer_name)}"></div>
+      <div class="form-group"><label>Company</label><input id="q-cust-co" value="${esc(q.customer_company||'')}"></div>
+      <div class="form-group"><label>Attention</label><input id="q-cust-att" value="${esc(q.customer_attention||'')}"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label>Phone</label><input id="q-phone" type="tel" value="${esc(q.customer_phone||'')}"></div>
+      <div class="form-group"><label>Email</label><input id="q-email" type="email" value="${esc(q.customer_email||'')}"></div>
+      <div class="form-group"><label>GSTIN</label><input id="q-gstin" value="${esc(q.customer_gstin||'')}"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Customer Address</label><textarea id="q-addr" rows="2">${esc(q.customer_address||'')}</textarea></div>
+      <div class="form-group"><label>Project Name</label><input id="q-proj" value="${esc(q.project_name||'')}"></div>
+    </div>
+    <div class="form-row cols-3">
+      <div class="form-group"><label>Panel Type</label>
+        <select id="q-panel-type">${ptOptions}</select>
+      </div>
+      <div class="form-group"><label>Project Location</label><input id="q-loc" value="${esc(q.project_location||'')}"></div>
+      <div class="form-group"><label>Voltage / Supply</label><input id="q-volt" value="${esc(q.voltage||'415V, 3Ph, 50Hz')}"></div>
+    </div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>Ref Number</label><input id="q-ref" value="${esc(q.ref_number||'')}"></div>
+      <div class="form-group"><label>Discount %</label><input id="q-disc" type="number" min="0" max="100" step="0.5" value="${q.discount_pct||0}"></div>
+    </div>
+  </div>
+
+  <!-- BOM Editor -->
+  <div class="card mb-4">
+    <div class="card-header" style="flex-wrap:wrap;gap:10px">
+      <span class="card-title">Bill of Materials</span>
+      <div class="flex gap-2">
+        <button class="btn btn-sm btn-secondary" onclick="openProductModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search Products
+        </button>
+        <button class="btn btn-sm btn-success" onclick="addBomRow()">+ Add Row</button>
+      </div>
+    </div>
+    <div class="section-tabs mb-4" id="section-tabs">
+      ${SECTIONS.map(s=>`<button class="section-tab${s.key===currentSection?' active':''}" onclick="switchSection('${s.key}')">${s.label} <span id="cnt-${s.key}">(${bom.sections[s.key]?.length||0})</span></button>`).join('')}
+    </div>
+    <div class="table-wrap">
+      <table class="bom-table">
+        <thead><tr>
+          <th class="col-sno">#</th>
+          <th class="col-desc">Description</th>
+          <th class="col-brand">Brand</th>
+          <th class="col-spec hide-mobile">Spec / Model</th>
+          <th class="col-hsn hide-mobile">HSN</th>
+          <th class="col-qty">Qty</th>
+          <th class="col-unit">Unit</th>
+          <th class="col-price">Unit Price</th>
+          <th class="col-gst">GST%</th>
+          <th class="col-total">Amount</th>
+          <th class="col-del"></th>
+        </tr></thead>
+        <tbody id="bom-tbody"></tbody>
+      </table>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <div class="summary-box" style="min-width:260px" id="bom-summary"></div>
+    </div>
+  </div>
+
+  <!-- Notes & Files -->
+  <div class="grid-2 mb-4">
+    <div class="card">
+      <div class="card-title mb-2">Notes & Terms</div>
+      <div class="form-group"><label>Terms &amp; Conditions</label><textarea id="q-terms" rows="5">${esc(q.terms||'')}</textarea></div>
+      <div class="form-group"><label>Internal Notes</label><textarea id="q-notes" rows="3">${esc(q.notes||'')}</textarea></div>
+      <div class="form-group"><label class="hindi">टिप्पणी (Hindi Remarks)</label><textarea id="q-remarks-hi" class="input-hi" rows="3">${esc(q.remarks_hi||'')}</textarea></div>
+    </div>
+    <div class="card">
+      <div class="card-title mb-2">Design Files</div>
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--text3)"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <p>Click to upload files (PDF, DWG, DXF, PNG, etc.)</p>
+        <p style="font-size:11px;margin-top:4px">Max 20 MB per file</p>
+      </div>
+      <input type="file" id="file-input" multiple style="display:none" accept=".pdf,.dwg,.dxf,.png,.jpg,.jpeg,.svg,.xlsx,.docx,.zip" onchange="uploadFiles(this.files)">
+      <div id="file-list" class="mt-3"></div>
+    </div>
+  </div>`;
+
+  renderBomSection();
+  loadDesignFiles();
+}
+
+function switchSection(key) {
+  currentSection = key;
+  document.querySelectorAll('.section-tab').forEach(el => {
+    el.classList.toggle('active', el.textContent.startsWith(SECTIONS.find(s=>s.key===key)?.label));
+  });
+  // Re-render tabs with correct active state
+  const tabsEl = document.getElementById('section-tabs');
+  if (tabsEl) tabsEl.innerHTML = SECTIONS.map(s=>`<button class="section-tab${s.key===currentSection?' active':''}" onclick="switchSection('${s.key}')">${s.label} <span id="cnt-${s.key}">(${bom.sections[s.key]?.length||0})</span></button>`).join('');
+  renderBomSection();
+}
+
+function renderBomSection() {
+  const rows = bom.sections[currentSection] || [];
+  const tbody = document.getElementById('bom-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = rows.map((row, i) => `
+    <tr id="brow-${i}">
+      <td class="col-sno" style="color:var(--text3);font-size:11px">${i+1}</td>
+      <td class="col-desc"><input value="${esc(row.desc||'')}" oninput="updateBomRow(${i},'desc',this.value)" placeholder="Description"></td>
+      <td class="col-brand"><input value="${esc(row.brand||'')}" oninput="updateBomRow(${i},'brand',this.value)" placeholder="Brand"></td>
+      <td class="col-spec hide-mobile"><input value="${esc(row.spec||'')}" oninput="updateBomRow(${i},'spec',this.value)" placeholder="Spec / Model"></td>
+      <td class="col-hsn hide-mobile"><input value="${esc(row.hsn||'')}" oninput="updateBomRow(${i},'hsn',this.value)" placeholder="HSN"></td>
+      <td class="col-qty"><input type="number" min="0" step="0.01" value="${row.qty||1}" oninput="updateBomRow(${i},'qty',+this.value);calcBom()"></td>
+      <td class="col-unit"><select oninput="updateBomRow(${i},'unit',this.value)">${UNITS.map(u=>`<option${row.unit===u?' selected':''}>${u}</option>`).join('')}</select></td>
+      <td class="col-price"><input type="number" min="0" step="0.01" value="${row.price||0}" oninput="updateBomRow(${i},'price',+this.value);calcBom()"></td>
+      <td class="col-gst"><input type="number" min="0" max="28" step="0.5" value="${row.gst!=null?row.gst:18}" oninput="updateBomRow(${i},'gst',+this.value);calcBom()"></td>
+      <td class="col-total" style="text-align:right;font-weight:600" id="brow-total-${i}">${inr((row.qty||1)*(row.price||0))}</td>
+      <td class="col-del"><button class="btn btn-icon btn-danger btn-sm" onclick="deleteBomRow(${i})" style="padding:4px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button></td>
+    </tr>`).join('');
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;color:var(--text3);padding:20px;font-size:13px">No items. Click "Add Row" or "Search Products".</td></tr>`;
+  }
+  calcBom();
+}
+
+function updateBomRow(i, field, val) {
+  if (!bom.sections[currentSection]) return;
+  bom.sections[currentSection][i][field] = val;
+}
+
+function addBomRow() {
+  if (!bom.sections[currentSection]) bom.sections[currentSection] = [];
+  bom.sections[currentSection].push({ desc:'', brand:'', spec:'', hsn:'8536', qty:1, unit:'Nos', price:0, gst:18 });
+  renderBomSection();
+  updateSectionCounts();
+}
+
+function deleteBomRow(i) {
+  bom.sections[currentSection].splice(i, 1);
+  renderBomSection();
+  updateSectionCounts();
+}
+
+function updateSectionCounts() {
+  SECTIONS.forEach(s => {
+    const el = document.getElementById(`cnt-${s.key}`);
+    if (el) el.textContent = `(${bom.sections[s.key]?.length||0})`;
+  });
+}
+
+function calcBom() {
+  let subtotal = 0, totalGst = 0;
+  SECTIONS.forEach(s => {
+    (bom.sections[s.key]||[]).forEach((row, i) => {
+      const lineTotal = (row.qty||0) * (row.price||0);
+      const gstAmt = lineTotal * ((row.gst||0)/100);
+      subtotal += lineTotal;
+      totalGst += gstAmt;
+      if (s.key === currentSection) {
+        const el = document.getElementById(`brow-total-${i}`);
+        if (el) el.textContent = inr(lineTotal);
+      }
+    });
+  });
+  const disc = parseFloat(document.getElementById('q-disc')?.value)||0;
+  const discAmt = subtotal * (disc/100);
+  const taxable = subtotal - discAmt;
+  const total = taxable + totalGst;
+  const summEl = document.getElementById('bom-summary');
+  if (summEl) summEl.innerHTML = `
+    <div class="summary-row"><span>Subtotal</span><span>₹${inr(subtotal)}</span></div>
+    ${disc>0?`<div class="summary-row"><span>Discount (${disc}%)</span><span>-₹${inr(discAmt)}</span></div>`:''}
+    <div class="summary-row"><span>Taxable Amount</span><span>₹${inr(taxable)}</span></div>
+    <div class="summary-row"><span>GST</span><span>₹${inr(totalGst)}</span></div>
+    <div class="summary-row total"><span>Grand Total</span><span>₹${inr(total)}</span></div>`;
+}
+
+async function saveQuotation(silent=false) {
+  const payload = {
+    status: document.getElementById('q-status-sel').value,
+    customer_name: document.getElementById('q-cust-name').value,
+    customer_company: document.getElementById('q-cust-co').value,
+    customer_attention: document.getElementById('q-cust-att').value,
+    customer_phone: document.getElementById('q-phone').value,
+    customer_email: document.getElementById('q-email').value,
+    customer_gstin: document.getElementById('q-gstin').value,
+    customer_address: document.getElementById('q-addr').value,
+    project_name: document.getElementById('q-proj').value,
+    panel_type: document.getElementById('q-panel-type').value,
+    project_location: document.getElementById('q-loc').value,
+    voltage: document.getElementById('q-volt').value,
+    ref_number: document.getElementById('q-ref').value,
+    discount_pct: parseFloat(document.getElementById('q-disc').value)||0,
+    terms: document.getElementById('q-terms').value,
+    notes: document.getElementById('q-notes').value,
+    remarks_hi: document.getElementById('q-remarks-hi').value,
+    bom_json: JSON.stringify(bom)
+  };
+  const res = await api('PUT', `/api/quotations/${currentQId}`, payload);
+  if (res?.error) return toast(res.message, 'error');
+  if (!silent) toast('Saved', 'success');
+  return true;
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  PRODUCT SEARCH MODAL
+// ═══════════════════════════════════════════════════
+const SECTION_COLUMNS = {
+  input: ['component_type','current_rating','breaking_capacity','poles','voltage_rating','catalog_no'],
+  input_addons: ['component_type','voltage_range','current_rating','phases','catalog_no'],
+  output: ['component_type','current_rating','coil_voltage','contact_config','catalog_no'],
+  output_addons: ['component_type','hp_rating','kw_rating','input_voltage','control_type','catalog_no'],
+  wiring: ['component_type','cross_section','core_count','insulation','current_capacity','unit_length'],
+  panel: ['component_type','panel_width_mm','panel_height_mm','panel_depth_mm','material','ip_rating'],
+  busbar: ['component_type','material','width_mm','thickness_mm','current_capacity','voltage_rating']
+};
+
+function openProductModal() {
+  const cols = SECTION_COLUMNS[currentSection] || [];
+  const sectionLabel = SECTIONS.find(s=>s.key===currentSection)?.label || currentSection;
+  const html = `
+  <div class="modal-backdrop" id="prod-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <span class="modal-title">Search Products - ${esc(sectionLabel)}</span>
+        <button class="btn-close" onclick="document.getElementById('prod-modal').remove()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="search-bar mb-4">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="prod-search-input" type="text" placeholder="Search by name, brand, type..." oninput="debouncedProdSearch()">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Name</th><th>Brand</th>
+              ${cols.map(c=>`<th>${c.replace(/_/g,' ')}</th>`).join('')}
+              <th>Unit</th><th>Price</th><th></th>
+            </tr></thead>
+            <tbody id="prod-modal-tbody">
+              <tr><td colspan="${4+cols.length}" style="text-align:center;color:var(--text3);padding:24px">Type to search...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+  document.getElementById('prod-search-input').focus();
+}
+
+const debouncedProdSearch = debounce(async function() {
+  const q = document.getElementById('prod-search-input')?.value || '';
+  const cols = SECTION_COLUMNS[currentSection] || [];
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  const data = await api('GET', `/api/products/section/${currentSection}?${params}`);
+  const tbody = document.getElementById('prod-modal-tbody');
+  if (!tbody) return;
+  if (!data?.length) {
+    tbody.innerHTML = `<tr><td colspan="${4+cols.length}" style="text-align:center;color:var(--text3);padding:24px">${q?'No results found':'Type to search...'}</td></tr>`;
+    return;
+  }
+  data.forEach(p => { window._rc['pm'+p.id] = p; });
+  tbody.innerHTML = data.map(p => {
+    const specStr = cols.filter(c=>p[c]).map(c=>p[c]).join(' | ');
+    return `<tr>
+      <td><b>${esc(p.name)}</b></td>
+      <td>${esc(p.brand)}</td>
+      ${cols.map(c=>`<td style="font-size:11px">${esc(p[c]||'')}</td>`).join('')}
+      <td>${esc(p.unit||'Nos')}</td>
+      <td>₹${inr(p.price)}</td>
+      <td><button class="btn btn-sm btn-success" onclick="addProductToBom('pm${p.id}')">Add</button></td>
+    </tr>`;
+  }).join('');
+}, 300);
+
+function addProductToBom(key) {
+  let p = window._rc[key];
+  if (!p) return;
+  const cols = SECTION_COLUMNS[currentSection] || [];
+  // Build spec string from section-specific fields
+  const specParts = cols.filter(c => c !== 'catalog_no' && p[c]).map(c => p[c]);
+  const spec = p.catalog_no ? `${specParts.join(', ')} ${p.catalog_no}`.trim() : specParts.join(', ');
+  if (!bom.sections[currentSection]) bom.sections[currentSection] = [];
+  bom.sections[currentSection].push({
+    desc: p.name,
+    brand: p.brand || '',
+    spec: spec,
+    hsn: p.hsn || '8536',
+    qty: 1,
+    unit: p.unit || 'Nos',
+    price: p.price || 0,
+    gst: p.gst_percent || 18
+  });
+  renderBomSection();
+  updateSectionCounts();
+  toast(`Added: ${p.name}`, 'success');
+  document.getElementById('prod-modal')?.remove();
+}
+
+// ═══════════════════════════════════════════════════
+//  DESIGN FILE UPLOAD
+// ═══════════════════════════════════════════════════
+async function loadDesignFiles() {
+  if (!currentQId) return;
+  const files = await api('GET', `/api/quotations/${currentQId}/files`);
+  renderFileList(files || []);
+}
+
+function renderFileList(files) {
+  const el = document.getElementById('file-list');
+  if (!el) return;
+  if (!files.length) { el.innerHTML = `<p style="color:var(--text3);font-size:12px">No files uploaded yet.</p>`; return; }
+  el.innerHTML = files.map(f => `
+    <div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--navy3);border-radius:8px;margin-bottom:6px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--text3)"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+      <a href="${esc(f.url)}" target="_blank" style="flex:1;font-size:12px;color:var(--blue);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.originalname)}</a>
+      <span style="font-size:11px;color:var(--text3)">${(f.size/1024).toFixed(0)}KB</span>
+      <button class="btn btn-sm btn-danger btn-icon" onclick="deleteFile('${esc(f.filename)}')" style="padding:4px">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>`).join('');
+}
+
+async function uploadFiles(fileList) {
+  if (!fileList?.length || !currentQId) return;
+  const fd = new FormData();
+  for (const f of fileList) fd.append('files', f);
+  toast('Uploading...', 'info');
+  const res = await api('POST', `/api/quotations/${currentQId}/files`, fd);
+  if (res?.error) return toast(res.message, 'error');
+  renderFileList(res.files || []);
+  toast('Files uploaded', 'success');
+  document.getElementById('file-input').value = '';
+}
+
+async function deleteFile(filename) {
+  if (!confirm('Remove this file?')) return;
+  const res = await api('DELETE', `/api/quotations/${currentQId}/files/${filename}`);
+  if (res?.error) return toast(res.message, 'error');
+  renderFileList(res.files || []);
+  toast('File removed', 'success');
+}
+
+// ═══════════════════════════════════════════════════
+//  PRINT / PDF
+// ═══════════════════════════════════════════════════
+async function printQuotation() {
+  const saved = await saveQuotation(true);
+  if (!saved) return;
+  const q = await api('GET', `/api/quotations/${currentQId}`);
+  if (!q) return;
+  let bj;
+  try { bj = JSON.parse(q.bom_json); } catch(e) { bj = bom; }
+
+  let allRows = [], sno = 1;
+  SECTIONS.forEach(sec => {
+    const rows = bj.sections?.[sec.key] || [];
+    if (rows.length) {
+      allRows.push({ isSectionHeader: true, label: sec.label });
+      rows.forEach(row => allRows.push({ ...row, sno: sno++ }));
+    }
+  });
+
+  const disc = parseFloat(q.discount_pct)||0;
+  let subtotal=0, totalGst=0;
+  SECTIONS.forEach(sec=>(bj.sections?.[sec.key]||[]).forEach(r=>{ subtotal+=(r.qty||0)*(r.price||0); totalGst+=(r.qty||0)*(r.price||0)*((r.gst||0)/100); }));
+  const discAmt = subtotal*(disc/100);
+  const taxable = subtotal - discAmt;
+  const grand = taxable + totalGst;
+
+  const s = settings;
+  const dateStr = new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+  const validUntil = new Date(Date.now() + (parseInt(s.quotation_validity||'30')*24*60*60*1000)).toLocaleDateString('en-IN', { day:'2-digit', month:'long', year:'numeric' });
+
+  const html = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>Quotation ${q.q_number}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;font-size:10pt;color:#1a1a2e;background:#fff;padding:20mm}
+.hindi{font-family:'Noto Sans Devanagari','DM Sans',sans-serif}
+h1{font-size:20pt;font-weight:800;color:#e40006;margin-bottom:2px}
+.co-name{font-size:11pt;font-weight:600;color:#333}
+.co-addr{font-size:8.5pt;color:#666;margin-top:2px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12pt;padding-bottom:10pt;border-bottom:2px solid #e40006}
+.q-info{text-align:right}
+.q-num{font-size:14pt;font-weight:700;color:#e40006}
+table.info{width:100%;border-collapse:collapse;margin-bottom:10pt;font-size:9pt}
+table.info td{padding:3pt 6pt;border:1px solid #e0e0e0}
+table.info td:first-child{font-weight:600;background:#f8f8f8;width:130pt}
+table.bom{width:100%;border-collapse:collapse;margin-bottom:10pt;font-size:8.5pt}
+table.bom th{background:#1a1a2e;color:#fff;padding:5pt 6pt;text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.04em}
+table.bom td{padding:4pt 6pt;border-bottom:1px solid #eee;vertical-align:middle}
+table.bom tr.sec-hdr td{background:#f0f0f0;font-weight:700;font-size:8pt;color:#333;padding:4pt 6pt}
+.summary{margin-left:auto;width:220pt;margin-top:8pt}
+.sum-row{display:flex;justify-content:space-between;padding:2pt 0;font-size:9pt}
+.sum-total{border-top:1.5pt solid #1a1a2e;margin-top:4pt;padding-top:4pt;font-weight:700;font-size:10pt}
+.terms{font-size:8pt;color:#444;margin-top:10pt;padding-top:8pt;border-top:1px solid #ddd}
+.terms p{margin-bottom:3pt}
+.footer{margin-top:20pt;display:flex;justify-content:space-between;font-size:8.5pt;color:#666}
+.sig-box{width:160pt;border-top:1px solid #999;text-align:center;padding-top:4pt;font-size:8pt}
+.red{color:#e40006}
+@media print{body{padding:0} @page{margin:15mm;size:A4}}
+</style></head><body>
+<div class="header">
+  <div>
+    <h1>${esc(s.company_name||'S S Power System')}</h1>
+    <div class="co-name">${esc(s.company_alt||'Subtech')}</div>
+    <div class="co-addr">${esc(s.company_address||'271, Udyog Kendra II, Ecotech III, Greater Noida - 201306, UP, India')}</div>
+    <div class="co-addr">${s.company_phone?'Ph: '+esc(s.company_phone)+' &bull; ':''} ${s.company_email?esc(s.company_email):''}</div>
+    ${s.company_gstin?`<div class="co-addr">GSTIN: ${esc(s.company_gstin)}</div>`:''}
+  </div>
+  <div class="q-info">
+    <div class="q-num">${esc(q.q_number)}</div>
+    <div style="font-size:9pt;color:#666">Date: ${dateStr}</div>
+    <div style="font-size:9pt;color:#666">Valid until: ${validUntil}</div>
+    ${q.ref_number?`<div style="font-size:9pt;color:#666">Ref: ${esc(q.ref_number)}</div>`:''}
+  </div>
+</div>
+
+<table class="info">
+  <tr><td>To</td><td><b>${esc(q.customer_name)}</b>${q.customer_company?', '+esc(q.customer_company):''}</td></tr>
+  ${q.customer_attention?`<tr><td>Attn</td><td>${esc(q.customer_attention)}</td></tr>`:''}
+  ${q.customer_address?`<tr><td>Address</td><td>${esc(q.customer_address)}</td></tr>`:''}
+  ${q.customer_phone?`<tr><td>Phone</td><td>${esc(q.customer_phone)}</td></tr>`:''}
+  ${q.customer_email?`<tr><td>Email</td><td>${esc(q.customer_email)}</td></tr>`:''}
+  ${q.customer_gstin?`<tr><td>GSTIN</td><td>${esc(q.customer_gstin)}</td></tr>`:''}
+  <tr><td>Subject</td><td><b>${esc(q.project_name||q.panel_type||'Electrical Panel Supply')}</b></td></tr>
+  ${q.project_location?`<tr><td>Project Location</td><td>${esc(q.project_location)}</td></tr>`:''}
+  <tr><td>Panel Type</td><td>${esc(q.panel_type||'')}</td></tr>
+  <tr><td>Voltage</td><td>${esc(q.voltage||'415V, 3Ph, 50Hz')}</td></tr>
+</table>
+
+<table class="bom">
+  <thead><tr><th>#</th><th>Description</th><th>Brand</th><th>Specification</th><th>HSN</th><th>Qty</th><th>Unit</th><th style="text-align:right">Rate</th><th style="text-align:right">Amount</th></tr></thead>
+  <tbody>
+  ${allRows.map(row => row.isSectionHeader
+    ? `<tr class="sec-hdr"><td colspan="9">${esc(row.label)}</td></tr>`
+    : `<tr><td>${row.sno}</td><td>${esc(row.desc||'')}</td><td>${esc(row.brand||'')}</td><td style="font-size:8pt;color:#555">${esc(row.spec||'')}</td><td>${esc(row.hsn||'')}</td><td style="text-align:right">${row.qty}</td><td>${esc(row.unit||'Nos')}</td><td style="text-align:right">₹${inr(row.price)}</td><td style="text-align:right">₹${inr((row.qty||0)*(row.price||0))}</td></tr>`
+  ).join('')}
+  </tbody>
+</table>
+
+<div class="summary">
+  <div class="sum-row"><span>Subtotal</span><span>₹${inr(subtotal)}</span></div>
+  ${disc>0?`<div class="sum-row"><span>Discount (${disc}%)</span><span>-₹${inr(discAmt)}</span></div>`:''}
+  <div class="sum-row"><span>Taxable Amount</span><span>₹${inr(taxable)}</span></div>
+  <div class="sum-row"><span>GST</span><span>₹${inr(totalGst)}</span></div>
+  <div class="sum-row sum-total"><span>GRAND TOTAL</span><span>₹${inr(grand)}</span></div>
+</div>
+
+${q.remarks_hi?`<div style="margin-top:10pt;padding:8pt;background:#fafafa;border:1px solid #eee;border-radius:4pt"><div style="font-size:8pt;color:#888;margin-bottom:4pt">Remarks</div><div class="hindi" style="font-size:10pt">${esc(q.remarks_hi)}</div></div>`:''}
+
+${q.terms?`<div class="terms"><b>Terms &amp; Conditions</b><br>${esc(q.terms).split('\n').map(l=>`<p>${l}</p>`).join('')}</div>`:''}
+${q.notes?`<div class="terms" style="margin-top:6pt"><b>Notes</b><br>${esc(q.notes)}</div>`:''}
+
+<div class="footer">
+  <div>
+    <div style="margin-bottom:8pt;font-size:8.5pt">
+      ${s.bank_name?`<b>Bank:</b> ${esc(s.bank_name)} &bull; `:''} 
+      ${s.bank_account?`<b>Acc:</b> ${esc(s.bank_account)} &bull; `:''}
+      ${s.bank_ifsc?`<b>IFSC:</b> ${esc(s.bank_ifsc)}`:''}
+    </div>
+    <div class="sig-box">Customer Signature</div>
+  </div>
+  <div style="text-align:right">
+    <div style="font-size:9pt;margin-bottom:8pt">For ${esc(s.company_name||'S S Power System')}</div>
+    <div class="sig-box">Authorised Signatory</div>
+  </div>
+</div>
+</body></html>`;
+
+  await api('POST', `/api/quotations/${currentQId}/pdf`, { html });
+  const win = window.open('', '_blank');
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => win.print(), 800);
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  LEADS
+// ═══════════════════════════════════════════════════
+const LEAD_STATUSES = ['New','Follow Up','Quoted','Negotiation','Won','Lost'];
+const PRIORITIES = ['High','Medium','Low'];
+
+async function renderLeads() {
+  const c = document.getElementById('content');
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="openLeadForm()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Lead
+    </button>`;
+  c.innerHTML = `
+  <div class="card">
+    <div class="card-header" style="flex-wrap:wrap;gap:10px">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="l-search" placeholder="Search leads..." oninput="debounce(loadLeads,300)()">
+      </div>
+      <select id="l-status" onchange="loadLeads()" style="width:auto;min-width:120px">
+        <option>All</option>${LEAD_STATUSES.map(s=>`<option>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>L Number</th><th>Customer</th><th>Panel Type</th>
+          <th>Status</th><th>Priority</th>
+          <th class="hide-mobile">Assigned To</th>
+          <th class="hide-mobile">Created By</th>
+          <th class="hide-mobile">Follow Up</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody id="l-tbody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  loadLeads();
+}
+
+async function loadLeads() {
+  const q = document.getElementById('l-search')?.value || '';
+  const status = document.getElementById('l-status')?.value || 'All';
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (status !== 'All') params.set('status', status);
+  const data = await api('GET', `/api/leads?${params}`);
+  const tbody = document.getElementById('l-tbody');
+  if (!data || !tbody) return;
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:32px">No leads found</td></tr>`;
+    return;
+  }
+  data.forEach(l => { window._rc['l'+l.id] = l; });
+  tbody.innerHTML = data.map(l => `
+    <tr>
+      <td><b style="color:var(--red)">${esc(l.l_number)}</b></td>
+      <td>
+        <div>${esc(l.customer_name)}</div>
+        ${l.customer_company?`<div style="font-size:11px;color:var(--text3)">${esc(l.customer_company)}</div>`:''}
+        ${l.customer_phone?`<div style="font-size:11px;color:var(--text3)">${esc(l.customer_phone)}</div>`:''}
+      </td>
+      <td>${esc(l.panel_type||'')}</td>
+      <td><span class="badge badge-${(l.status||'new').toLowerCase().replace(' ','-').replace('follow up','followup')}">${esc(l.status)}</span></td>
+      <td><span class="badge badge-${(l.priority||'medium').toLowerCase()}">${esc(l.priority||'Medium')}</span></td>
+      <td class="hide-mobile">${esc(l.assigned_to||'Unassigned')}</td>
+      <td class="hide-mobile">${esc(l.created_by||'')}</td>
+      <td class="hide-mobile">${l.follow_up_date?fmtDate(l.follow_up_date):''}</td>
+      <td>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary btn-icon" onclick="openLeadForm('l${l.id}')" title="Edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+          </button>
+          ${isAdmin ? `<button class="btn btn-sm btn-secondary btn-icon" onclick="assignLead(${l.id},'${esc(l.assigned_to||'')}')" title="Assign">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </button>` : ''}
+          ${!l.converted_q_id ? `<button class="btn btn-sm btn-success btn-icon" onclick="convertLead(${l.id})" title="Convert to Quotation">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+          </button>` : ''}
+          ${isAdmin ? `<button class="btn btn-sm btn-danger btn-icon" onclick="deleteLead(${l.id})" title="Delete">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14a2,2,0,0,1-2,2H8a2,2,0,0,1-2-2L5,6"/></svg>
+          </button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function openLeadForm(key) {
+  let l = (key && window._rc[key]) ? window._rc[key] : null;
+  const isEdit = !!l;
+  const ptOptions = panelTypes.map(pt => `<option value="${esc(pt.name)}" ${l?.panel_type===pt.name?'selected':''}>${esc(pt.name)}</option>`).join('');
+
+  const html = `
+  <div class="modal-backdrop" id="lead-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">${isEdit ? 'Edit Lead' : 'New Lead'}</span>
+        <button class="btn-close" onclick="document.getElementById('lead-modal').remove()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Customer Name *</label><input id="lf-name" value="${esc(l?.customer_name||'')}"></div>
+          <div class="form-group"><label>Company</label><input id="lf-co" value="${esc(l?.customer_company||'')}"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Phone</label><input id="lf-phone" type="tel" value="${esc(l?.customer_phone||'')}"></div>
+          <div class="form-group"><label>Email</label><input id="lf-email" type="email" value="${esc(l?.customer_email||'')}"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Location</label><input id="lf-loc" value="${esc(l?.customer_location||'')}"></div>
+          <div class="form-group"><label>Panel Type</label>
+            <select id="lf-panel">${ptOptions}<option value="">Other</option></select>
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Status</label>
+            <select id="lf-status">${LEAD_STATUSES.map(s=>`<option ${l?.status===s?'selected':''}>${s}</option>`).join('')}</select>
+          </div>
+          <div class="form-group"><label>Priority</label>
+            <select id="lf-priority">${PRIORITIES.map(p=>`<option ${l?.priority===p?'selected':''}>${p}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Source</label>
+            <select id="lf-source"><option ${l?.source==='Manual'?'selected':''}>Manual</option><option ${l?.source==='Website'?'selected':''}>Website</option><option ${l?.source==='Referral'?'selected':''}>Referral</option><option ${l?.source==='Exhibition'?'selected':''}>Exhibition</option><option ${l?.source==='Cold Call'?'selected':''}>Cold Call</option></select>
+          </div>
+          <div class="form-group"><label>Follow Up Date</label><input id="lf-followup" type="date" value="${l?.follow_up_date||''}"></div>
+        </div>
+        <div class="form-group"><label>Enquiry / Requirement</label><textarea id="lf-enquiry" rows="3">${esc(l?.enquiry||'')}</textarea></div>
+        <div class="form-group"><label>Notes</label><textarea id="lf-notes" rows="2">${esc(l?.notes||'')}</textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('lead-modal').remove()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveLead(${l?.id||'null'})">${isEdit?'Update':'Create'} Lead</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function saveLead(id) {
+  const payload = {
+    customer_name: document.getElementById('lf-name').value.trim(),
+    customer_company: document.getElementById('lf-co').value,
+    customer_phone: document.getElementById('lf-phone').value,
+    customer_email: document.getElementById('lf-email').value,
+    customer_location: document.getElementById('lf-loc').value,
+    panel_type: document.getElementById('lf-panel').value,
+    status: document.getElementById('lf-status').value,
+    priority: document.getElementById('lf-priority').value,
+    source: document.getElementById('lf-source').value,
+    follow_up_date: document.getElementById('lf-followup').value || null,
+    enquiry: document.getElementById('lf-enquiry').value,
+    notes: document.getElementById('lf-notes').value
+  };
+  if (!payload.customer_name) return toast('Customer name is required', 'error');
+  const res = id
+    ? await api('PUT', `/api/leads/${id}`, payload)
+    : await api('POST', '/api/leads', payload);
+  if (res?.error) return toast(res.message, 'error');
+  document.getElementById('lead-modal')?.remove();
+  toast(id ? 'Lead updated' : 'Lead created', 'success');
+  loadLeads();
+}
+
+async function assignLead(id, current) {
+  const empOptions = employees.filter(e=>e.active).map(e=>`<option value="${esc(e.name)}" ${e.name===current?'selected':''}>${esc(e.name)}</option>`).join('');
+  const html = `
+  <div class="modal-backdrop" id="assign-modal">
+    <div class="modal" style="max-width:360px">
+      <div class="modal-header">
+        <span class="modal-title">Assign Lead</span>
+        <button class="btn-close" onclick="document.getElementById('assign-modal').remove()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Assign To</label>
+          <select id="assign-emp"><option value="">Unassigned</option>${empOptions}</select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('assign-modal').remove()">Cancel</button>
+        <button class="btn btn-primary" onclick="doAssignLead(${id})">Assign</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function doAssignLead(id) {
+  const assigned_to = document.getElementById('assign-emp').value;
+  const res = await api('POST', `/api/leads/${id}/assign`, { assigned_to });
+  if (res?.error) return toast(res.message, 'error');
+  document.getElementById('assign-modal')?.remove();
+  toast('Lead assigned', 'success');
+  loadLeads();
+}
+
+async function convertLead(id) {
+  if (!confirm('Convert this lead to a Quotation?')) return;
+  const res = await api('POST', `/api/leads/${id}/convert`);
+  if (res?.error) return toast(res.message, 'error');
+  toast('Lead converted to quotation', 'success');
+  openQuotationEditor(res.quotation_id);
+}
+
+async function deleteLead(id) {
+  if (!confirm('Delete this lead?')) return;
+  const res = await api('DELETE', `/api/leads/${id}`);
+  if (res?.error) return toast(res.message, 'error');
+  toast('Lead deleted', 'success');
+  loadLeads();
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  PRICE DATABASE
+// ═══════════════════════════════════════════════════
+async function renderPriceDB() {
+  const c = document.getElementById('content');
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  if (isAdmin) {
+    document.getElementById('topbar-actions').innerHTML = `
+      <button class="btn btn-primary" onclick="openProductForm()">+ Add Product</button>`;
+  }
+  c.innerHTML = `
+  <div class="card">
+    <div class="card-header" style="flex-wrap:wrap;gap:10px">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="p-search" placeholder="Search products..." oninput="debounce(loadPriceDB,300)()">
+      </div>
+      <select id="p-cat" onchange="loadPriceDB()" style="width:auto;min-width:130px">
+        <option value="All">All Categories</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Name</th><th>Category</th><th>Brand</th>
+          <th class="hide-mobile">Description</th>
+          <th>Unit</th><th>Price</th><th>GST%</th><th>HSN</th>
+          ${isAdmin?'<th>Actions</th>':''}
+        </tr></thead>
+        <tbody id="p-tbody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  // Load categories
+  const cats = await api('GET', '/api/products/categories');
+  const sel = document.getElementById('p-cat');
+  if (sel && cats) cats.forEach(cat => sel.add(new Option(cat, cat)));
+  loadPriceDB();
+}
+
+async function loadPriceDB() {
+  const q = document.getElementById('p-search')?.value || '';
+  const category = document.getElementById('p-cat')?.value || 'All';
+  const isAdmin = currentUser && ['admin','superadmin'].includes(currentUser.role);
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+  if (category && category !== 'All') params.set('category', category);
+  const data = await api('GET', `/api/products?${params}`);
+  const tbody = document.getElementById('p-tbody');
+  if (!data || !tbody) return;
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="${isAdmin?9:8}" style="text-align:center;color:var(--text3);padding:32px">No products found</td></tr>`;
+    return;
+  }
+  data.forEach(p => { window._rc['p'+p.id] = p; });
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td><b>${esc(p.name)}</b></td>
+      <td><span class="badge badge-employee">${esc(p.category)}</span></td>
+      <td>${esc(p.brand||'')}</td>
+      <td class="hide-mobile" style="font-size:12px;color:var(--text3)">${esc(p.description||'')}</td>
+      <td>${esc(p.unit||'Nos')}</td>
+      <td>₹${inr(p.price)}</td>
+      <td>${p.gst_percent||18}%</td>
+      <td style="font-size:11px">${esc(p.hsn||'')}</td>
+      ${isAdmin?`<td>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary btn-icon" onclick="openProductForm('p${p.id}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+          </button>
+          <button class="btn btn-sm btn-danger btn-icon" onclick="deleteProduct(${p.id})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3,6 5,6 21,6"/><path d="M19,6l-1,14H6L5,6"/></svg>
+          </button>
+        </div>
+      </td>`:''}
+    </tr>`).join('');
+}
+
+function openProductForm(key) {
+  let p = (key && window._rc[key]) ? window._rc[key] : null;
+  const html = `
+  <div class="modal-backdrop" id="prod-edit-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">${p?'Edit Product':'New Product'}</span>
+        <button class="btn-close" onclick="document.getElementById('prod-edit-modal').remove()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Product Name *</label><input id="pf-name" value="${esc(p?.name||'')}"></div>
+          <div class="form-group"><label>Category *</label><input id="pf-cat" value="${esc(p?.category||'')}"></div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Brand</label><input id="pf-brand" value="${esc(p?.brand||'')}"></div>
+          <div class="form-group"><label>Unit</label>
+            <select id="pf-unit">${UNITS.map(u=>`<option ${p?.unit===u?'selected':''}>${u}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="form-group"><label>Description / Spec</label><input id="pf-desc" value="${esc(p?.description||'')}"></div>
+        <div class="form-row cols-3">
+          <div class="form-group"><label>Price (INR) *</label><input id="pf-price" type="number" min="0" step="0.01" value="${p?.price||0}"></div>
+          <div class="form-group"><label>GST %</label><input id="pf-gst" type="number" min="0" max="28" value="${p?.gst_percent||18}"></div>
+          <div class="form-group"><label>HSN Code</label><input id="pf-hsn" value="${esc(p?.hsn||'8536')}"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('prod-edit-modal').remove()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveProduct(${p?.id||'null'})">${p?'Update':'Add'} Product</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function saveProduct(id) {
+  const payload = {
+    name: document.getElementById('pf-name').value.trim(),
+    category: document.getElementById('pf-cat').value.trim(),
+    brand: document.getElementById('pf-brand').value,
+    description: document.getElementById('pf-desc').value,
+    unit: document.getElementById('pf-unit').value,
+    price: parseFloat(document.getElementById('pf-price').value)||0,
+    gst_percent: parseInt(document.getElementById('pf-gst').value)||18,
+    hsn: document.getElementById('pf-hsn').value
+  };
+  if (!payload.name || !payload.category) return toast('Name and category required', 'error');
+  const res = id ? await api('PUT', `/api/products/${id}`, payload) : await api('POST', '/api/products', payload);
+  if (res?.error) return toast(res.message, 'error');
+  document.getElementById('prod-edit-modal')?.remove();
+  toast(id?'Product updated':'Product added', 'success');
+  loadPriceDB();
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Remove this product?')) return;
+  const res = await api('DELETE', `/api/products/${id}`);
+  if (res?.error) return toast(res.message, 'error');
+  toast('Product removed', 'success');
+  loadPriceDB();
+}
+
+// ═══════════════════════════════════════════════════
+//  PANEL TYPES (Admin)
+// ═══════════════════════════════════════════════════
+const PT_CATEGORIES = ['Motor Control','Distribution','Protection','Power Factor','Generator','PLC/Automation','Other'];
+
+async function renderPanelTypes() {
+  const c = document.getElementById('content');
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="openPanelTypeForm()">+ Add Panel Type</button>`;
+  c.innerHTML = `
+  <div class="card">
+    <div class="card-header"><span class="card-title">Panel Types</span></div>
+    <p style="font-size:12px;color:var(--text3);margin-bottom:16px">These types appear in the Quotation Editor panel type dropdown.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th style="width:40px">Order</th>
+          <th>Panel Type Name</th>
+          <th>Hindi Name</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody id="pt-tbody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  loadPanelTypes();
+}
+
+async function loadPanelTypes() {
+  const data = await api('GET', '/api/panel-types');
+  panelTypes = data || [];
+  const tbody = document.getElementById('pt-tbody');
+  if (!tbody) return;
+  if (!panelTypes.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:32px">No panel types found</td></tr>`;
+    return;
+  }
+  panelTypes.forEach(pt => { window._rc['pt'+pt.id] = pt; });
+  tbody.innerHTML = panelTypes.map(pt => `
+    <tr>
+      <td style="color:var(--text3);font-size:12px">${pt.sort_order}</td>
+      <td><b>${esc(pt.name)}</b></td>
+      <td class="hindi" style="font-size:14px">${esc(pt.name_hi||'')}</td>
+      <td><span class="badge badge-employee">${esc(pt.category||'')}</span></td>
+      <td><span class="badge ${pt.is_active?'badge-approved':'badge-draft'}">${pt.is_active?'Active':'Inactive'}</span></td>
+      <td>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary btn-icon" onclick="openPanelTypeForm('pt${pt.id}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+          </button>
+          <button class="btn btn-sm ${pt.is_active?'btn-danger':'btn-success'} btn-icon" onclick="togglePanelType(${pt.id},${pt.is_active?0:1})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${pt.is_active?'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>':'<polyline points="20,6 9,17 4,12"/>'}
+            </svg>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function openPanelTypeForm(key) {
+  let pt = (key && window._rc[key]) ? window._rc[key] : null;
+  const html = `
+  <div class="modal-backdrop" id="pt-modal">
+    <div class="modal" style="max-width:480px">
+      <div class="modal-header">
+        <span class="modal-title">${pt?'Edit Panel Type':'New Panel Type'}</span>
+        <button class="btn-close" onclick="document.getElementById('pt-modal').remove()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Panel Type Name (English) *</label><input id="ptf-name" value="${esc(pt?.name||'')}"></div>
+        <div class="form-group"><label class="hindi">पैनल का नाम (Hindi)</label><input id="ptf-name-hi" class="input-hi" value="${esc(pt?.name_hi||'')}" placeholder="Optional Hindi name"></div>
+        <div class="form-group"><label>Category</label>
+          <select id="ptf-cat">${PT_CATEGORIES.map(cat=>`<option value="${esc(cat)}" ${pt?.category===cat?'selected':''}>${esc(cat)}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('pt-modal').remove()">Cancel</button>
+        <button class="btn btn-primary" onclick="savePanelType(${pt?.id||'null'})">${pt?'Update':'Add'}</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function savePanelType(id) {
+  const payload = {
+    name: document.getElementById('ptf-name').value.trim(),
+    name_hi: document.getElementById('ptf-name-hi').value.trim(),
+    category: document.getElementById('ptf-cat').value
+  };
+  if (!payload.name) return toast('Name required', 'error');
+  const res = id ? await api('PUT', `/api/panel-types/${id}`, payload) : await api('POST', '/api/panel-types', payload);
+  if (res?.error) return toast(res.message, 'error');
+  document.getElementById('pt-modal')?.remove();
+  toast(id?'Panel type updated':'Panel type added', 'success');
+  loadPanelTypes();
+}
+
+async function togglePanelType(id, is_active) {
+  const res = await api('PUT', `/api/panel-types/${id}`, { is_active });
+  if (res?.error) return toast(res.message, 'error');
+  loadPanelTypes();
+}
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  EMPLOYEES (Admin)
+// ═══════════════════════════════════════════════════
+async function renderEmployees() {
+  const c = document.getElementById('content');
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="openEmpForm()">+ Add Employee</button>`;
+  c.innerHTML = `
+  <div class="card">
+    <div class="card-header"><span class="card-title">Employees</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Name</th><th>Role</th><th>PIN</th><th>Status</th><th>Joined</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="emp-tbody"></tbody>
+      </table>
+    </div>
+  </div>`;
+  loadEmployees();
+}
+
+async function loadEmployees() {
+  const data = await api('GET', '/api/employees');
+  employees = data || [];
+  const tbody = document.getElementById('emp-tbody');
+  if (!tbody) return;
+  data.forEach(e => { window._rc['e'+e.id] = e; });
+  tbody.innerHTML = data.map(e => `
+    <tr>
+      <td><b>${esc(e.name)}</b></td>
+      <td><span class="badge badge-${e.role}">${esc(e.role)}</span></td>
+      <td><code style="background:var(--navy3);padding:2px 6px;border-radius:4px;font-size:12px">••••</code></td>
+      <td><span class="badge ${e.active?'badge-approved':'badge-draft'}">${e.active?'Active':'Inactive'}</span></td>
+      <td>${fmtDate(e.created_at)}</td>
+      <td>
+        <div class="flex gap-2">
+          <button class="btn btn-sm btn-secondary btn-icon" onclick="openEmpForm('e${e.id}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>
+          </button>
+          ${e.role !== 'admin' ? `<button class="btn btn-sm ${e.active?'btn-danger':'btn-success'} btn-icon" onclick="toggleEmployee(${e.id},${e.active?0:1})">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${e.active?'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>':'<polyline points="20,6 9,17 4,12"/>'}
+            </svg>
+          </button>` : ''}
+        </div>
+      </td>
+    </tr>`).join('');
+}
+
+function openEmpForm(key) {
+  let e = (key && window._rc[key]) ? window._rc[key] : null;
+  const html = `
+  <div class="modal-backdrop" id="emp-modal">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-header">
+        <span class="modal-title">${e?'Edit Employee':'New Employee'}</span>
+        <button class="btn-close" onclick="document.getElementById('emp-modal').remove()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group"><label>Full Name *</label><input id="ef-name" value="${esc(e?.name||'')}" ${e?'readonly':''}></div>
+        <div class="form-group"><label>PIN (4-6 digits) *</label><div class="pwd-wrap"><input id="ef-pin" type="password" placeholder="Enter PIN" maxlength="6"><button type="button" class="pwd-eye" onclick="togglePwd(this)" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="form-group"><label>Role</label>
+          <select id="ef-role"><option value="employee" ${e?.role==='employee'?'selected':''}>Employee</option><option value="admin" ${e?.role==='admin'?'selected':''}>Admin</option></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="document.getElementById('emp-modal').remove()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEmployee(${e?.id||'null'})">${e?'Update':'Add'}</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+async function saveEmployee(id) {
+  const payload = {
+    name: document.getElementById('ef-name').value.trim(),
+    pin: document.getElementById('ef-pin').value,
+    role: document.getElementById('ef-role').value
+  };
+  if (!id && (!payload.name || !payload.pin)) return toast('Name and PIN required', 'error');
+  if (payload.pin && (payload.pin.length < 4 || payload.pin.length > 6)) return toast('PIN must be 4-6 digits', 'error');
+  const body = id ? { pin: payload.pin || undefined, role: payload.role } : payload;
+  if (id && !body.pin) delete body.pin;
+  const res = id ? await api('PUT', `/api/employees/${id}`, body) : await api('POST', '/api/employees', payload);
+  if (res?.error) return toast(res.message, 'error');
+  document.getElementById('emp-modal')?.remove();
+  toast(id?'Employee updated':'Employee added', 'success');
+  loadEmployees();
+}
+
+async function toggleEmployee(id, active) {
+  const res = await api('PUT', `/api/employees/${id}`, { active });
+  if (res?.error) return toast(res.message, 'error');
+  loadEmployees();
+}
+
+// ═══════════════════════════════════════════════════
+//  SETTINGS (Admin)
+// ═══════════════════════════════════════════════════
+async function renderSettings() {
+  const c = document.getElementById('content');
+  const s = settings;
+  document.getElementById('topbar-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>`;
+  c.innerHTML = `
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title mb-4">Company Information</div>
+      <div class="form-group"><label>Company Name</label><input id="s-company_name" value="${esc(s.company_name||'')}"></div>
+      <div class="form-group"><label>Brand / Trade Name</label><input id="s-company_alt" value="${esc(s.company_alt||'')}"></div>
+      <div class="form-group"><label>Address</label><textarea id="s-company_address">${esc(s.company_address||'')}</textarea></div>
+      <div class="form-row cols-2">
+        <div class="form-group"><label>Phone</label><input id="s-company_phone" value="${esc(s.company_phone||'')}"></div>
+        <div class="form-group"><label>Email</label><input id="s-company_email" value="${esc(s.company_email||'')}"></div>
+      </div>
+      <div class="form-row cols-2">
+        <div class="form-group"><label>GSTIN</label><input id="s-company_gstin" value="${esc(s.company_gstin||'')}"></div>
+        <div class="form-group"><label>Website</label><input id="s-company_website" value="${esc(s.company_website||'')}"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card mb-4">
+        <div class="card-title mb-4">Bank Details</div>
+        <div class="form-group"><label>Bank Name</label><input id="s-bank_name" value="${esc(s.bank_name||'')}"></div>
+        <div class="form-group"><label>Account Number</label><input id="s-bank_account" value="${esc(s.bank_account||'')}"></div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>IFSC Code</label><input id="s-bank_ifsc" value="${esc(s.bank_ifsc||'')}"></div>
+          <div class="form-group"><label>Branch</label><input id="s-bank_branch" value="${esc(s.bank_branch||'')}"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title mb-4">Quotation Defaults</div>
+        <div class="form-row cols-2">
+          <div class="form-group"><label>Validity (days)</label><input id="s-quotation_validity" type="number" value="${esc(s.quotation_validity||'30')}"></div>
+          <div class="form-group"><label>Default GST %</label><input id="s-default_gst" type="number" value="${esc(s.default_gst||'18')}"></div>
+        </div>
+        <div class="form-group"><label>Default Terms</label><textarea id="s-default_terms" rows="6">${esc(s.default_terms||'')}</textarea></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mt-4">
+    <div class="card-title mb-4">Change Admin Password</div>
+    <div class="form-row cols-2">
+      <div class="form-group"><label>New Password</label><div class="pwd-wrap"><input id="s-new-pwd" type="password" placeholder="Leave blank to keep current"><button type="button" class="pwd-eye" onclick="togglePwd(this)" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="form-group"><label>Confirm Password</label><div class="pwd-wrap"><input id="s-conf-pwd" type="password" placeholder="Confirm new password"><button type="button" class="pwd-eye" onclick="togglePwd(this)" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="eye-icon"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+    </div>
+    <button class="btn btn-secondary" onclick="changePassword()">Update Password</button>
+  </div>`;
+}
+
+async function saveSettings() {
+  const fields = ['company_name','company_alt','company_address','company_phone','company_email',
+    'company_gstin','company_website','bank_name','bank_account','bank_ifsc','bank_branch',
+    'quotation_validity','default_gst','default_terms'];
+  const payload = {};
+  for (const f of fields) {
+    const el = document.getElementById(`s-${f}`);
+    if (el) payload[f] = el.value;
+  }
+  const res = await api('POST', '/api/settings', payload);
+  if (res?.error) return toast(res.message, 'error');
+  settings = { ...settings, ...payload };
+  toast('Settings saved', 'success');
+}
+
+async function changePassword() {
+  const np = document.getElementById('s-new-pwd').value;
+  const cp = document.getElementById('s-conf-pwd').value;
+  if (!np) return toast('Enter new password', 'error');
+  if (np !== cp) return toast('Passwords do not match', 'error');
+  if (np.length < 6) return toast('Password must be at least 6 characters', 'error');
+  const res = await api('POST', '/api/settings', { admin_password: np });
+  if (res?.error) return toast(res.message, 'error');
+  document.getElementById('s-new-pwd').value = '';
+  document.getElementById('s-conf-pwd').value = '';
+  toast('Password updated', 'success');
+}
+
+// ═══════════════════════════════════════════════════
+//  QUOTATION SHARE / DOWNLOAD
+// ═══════════════════════════════════════════════════
+async function downloadQuotationPDF() {
+  if (!currentQId) return toast('Save the quotation first', 'error');
+  const saved = await saveQuotation(true);
+  if (!saved) return;
+  try {
+    const res = await fetch(`/api/quotations/${currentQId}/pdf`);
+    const html = await res.text();
+    const blob = new Blob([html], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Quotation-${currentQId}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast('Download started', 'success');
+  } catch (e) {
+    toast('Download failed', 'error');
+  }
+}
+
+async function shareQuotationEmail() {
+  if (!currentQId) return toast('Save the quotation first', 'error');
+  const q = await api('GET', `/api/quotations/${currentQId}`);
+  if (!q) return;
+  const subject = encodeURIComponent(`Quotation ${q.q_number} - ${q.panel_type||'Panel'} - Subtech Control Systems`);
+  const body = encodeURIComponent(
+    `Dear ${q.customer_name||'Sir/Madam'},\n\n` +
+    `Please find details of our quotation:\n\n` +
+    `Quotation No: ${q.q_number}\n` +
+    `Date: ${fmtDate(q.created_at)}\n` +
+    `Panel Type: ${q.panel_type||'As discussed'}\n` +
+    `Project: ${q.project_name||'As discussed'}\n\n` +
+    `For the detailed quotation with complete BOM, please contact us.\n\n` +
+    `Regards,\n${q.created_by_name||'Subtech Team'}\n` +
+    `Subtech Control Systems\n` +
+    `Email: info@subtech.in | Website: www.subtech.in`
+  );
+  const to = q.customer_email ? encodeURIComponent(q.customer_email) : '';
+  window.location.href = `mailto:${to}?subject=${subject}&body=${body}`;
+}
+
+async function copyQuotationSummary() {
+  if (!currentQId) return toast('Save the quotation first', 'error');
+  const q = await api('GET', `/api/quotations/${currentQId}`);
+  if (!q) return;
+  const text =
+    `Quotation: ${q.q_number}\n` +
+    `Customer: ${q.customer_name||''}\n` +
+    `Panel: ${q.panel_type||''}\n` +
+    `Date: ${fmtDate(q.created_at)}\n` +
+    `Status: ${q.status}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Quotation details copied', 'success');
+  } catch (e) {
+    toast('Copy not supported in this browser', 'error');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  CURSOR EFFECT (desktop only)
+// ═══════════════════════════════════════════════════
+let _cursorCleanup = null;
+let _particlesRaf = null;
+let _particlesCanvas = null;
+
+function initCursor() {
+  if (window.innerWidth < 1024) return null;
+  const dot  = document.createElement('div'); dot.className  = 'cursor-dot hidden';
+  const ring = document.createElement('div'); ring.className = 'cursor-ring hidden';
+  const glow = document.createElement('div'); glow.className = 'cursor-glow hidden';
+  document.body.appendChild(dot);
+  document.body.appendChild(ring);
+  document.body.appendChild(glow);
+
+  let mx = 0, my = 0, rx = 0, ry = 0, gx = 0, gy = 0, rafId;
+
+  function onMove(e) {
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+    dot.classList.remove('hidden');
+    ring.classList.remove('hidden');
+    glow.classList.remove('hidden');
+  }
+  function onLeave() {
+    dot.classList.add('hidden');
+    ring.classList.add('hidden');
+    glow.classList.add('hidden');
+  }
+  function tick() {
+    rx += (mx - rx) * 0.13; ry += (my - ry) * 0.13;
+    gx += (mx - gx) * 0.065; gy += (my - gy) * 0.065;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    glow.style.left = gx + 'px'; glow.style.top = gy + 'px';
+    rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+
+  const iSel = 'button,a,.nav-item,.kpi-card,.emp-card,[onclick],input,select,textarea,.quick-action,.recent-lead-card';
+  function onOver(e) {
+    if (e.target.matches(iSel) || e.target.closest(iSel)) {
+      dot.classList.add('hover'); ring.classList.add('hover');
+    }
+  }
+  function onOut(e) {
+    if (e.target.matches(iSel) || e.target.closest(iSel)) {
+      dot.classList.remove('hover'); ring.classList.remove('hover');
+    }
+  }
+  function onDown() { dot.classList.add('click'); ring.classList.add('click'); }
+  function onUp()   { dot.classList.remove('click'); ring.classList.remove('click'); }
+
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseleave', onLeave);
+  document.addEventListener('mouseover', onOver);
+  document.addEventListener('mouseout', onOut);
+  document.addEventListener('mousedown', onDown);
+  document.addEventListener('mouseup', onUp);
+
+  return function cleanup() {
+    cancelAnimationFrame(rafId);
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseleave', onLeave);
+    document.removeEventListener('mouseover', onOver);
+    document.removeEventListener('mouseout', onOut);
+    document.removeEventListener('mousedown', onDown);
+    document.removeEventListener('mouseup', onUp);
+    dot.remove(); ring.remove(); glow.remove();
+  };
+}
+
+function initDashboardParticles() {
+  if (window.innerWidth < 768) return;
+  const main = document.querySelector('#content') || document.querySelector('.main-content');
+  if (!main) return;
+  const canvas = document.createElement('canvas');
+  canvas.id = 'dash-particles';
+  canvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:0.35;';
+  document.body.appendChild(canvas);
+  _particlesCanvas = canvas;
+
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const pts = Array.from({length:38}, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 1.4 + 0.4,
+    vx: (Math.random() - 0.5) * 0.28,
+    vy: (Math.random() - 0.5) * 0.28,
+    alpha: Math.random() * 0.45 + 0.08
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(228,0,6,${p.alpha})`;
+      ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+    });
+    _particlesRaf = requestAnimationFrame(draw);
+  }
+  _particlesRaf = requestAnimationFrame(draw);
+}
+
+function destroyDashboardParticles() {
+  if (_particlesRaf) { cancelAnimationFrame(_particlesRaf); _particlesRaf = null; }
+  if (_particlesCanvas) { _particlesCanvas.remove(); _particlesCanvas = null; }
+}
+</script>
+</body>
+</html>
